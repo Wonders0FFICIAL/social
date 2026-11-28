@@ -1047,3 +1047,41 @@ textarea.ed-input {
 .ed-pagelook-body { padding: 4px 14px 14px; }
 
 @media (max-width: 520px) { .ed-top-right .ed-btn.sm.icon span { display: none; } .ed-top { flex-wrap: nowrap; gap: 8px; padding: 0 12px; } .ed-state { font-size: 12px; } }
+
+/* quick gradients: big, tappable swatches */
+.ed-grads { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; }
+.ed-grads button { height: 44px; padding: 0; border: 1px solid rgba(0,0,0,.1); border-radius: 12px; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.ed-grads button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+.ed-grads button:focus-visible { outline: 2px solid var(--ed-primary); outline-offset: 2px; }
+
+/* ---------- mobile polish ---------- */
+.ed-account { display: none; }
+@media (max-width: 640px) {
+  .ed-top { flex-wrap: nowrap; gap: 8px; min-height: 56px; padding: 8px 12px; }
+  .ed-top-left { min-width: 0; flex: 1; gap: 10px; }
+  .ed-top-left .sl-logo-word { display: none; }
+  .ed-state { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .ed-top-right { flex-shrink: 0; gap: 4px; }
+  .ed-top-right .ed-desk { display: none; }
+  .ed-btn { min-height: 40px; }
+  .ed-btn.sm.icon { min-width: 40px; justify-content: center; }
+  .ed-top-right .ed-btn.primary { padding-inline: 16px; }
+  .ed-account { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--ed-border); }
+  .ed-account .ed-btn span { display: inline !important; }
+  .ed-pane-switch { padding: 10px 12px 0; }
+  .ed-shell { padding: 10px 10px 48px; }
+  .ed-panel { margin: 0; }
+  .ed-input, textarea.ed-input, .ed-field input { font-size: 16px; }
+  .ed-side { gap: 2px; padding: 4px; border-radius: 14px; background: #e9e9ed; }
+  .ed-side button { padding: 10px 0; border-radius: 10px; }
+  .ed-side button.on { box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .ad-wrap { padding: 14px 12px 40px; gap: 12px; }
+  .ad-stats b { font-size: 20px; }
+  .ad-acts .ed-btn { flex: 1 1 auto; justify-content: center; }
+  .dlg-back { align-items: flex-end; padding: 0; }
+  .dlg-back .dlg { max-width: none; border-radius: 20px 20px 0 0; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+  .dlg.ad-peek { max-height: 92vh; }
+}
+.ed-pages button small, .ed-pagechip small { margin-left: 4px; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+.ed-pages button.on small, .ed-pagechip.on small { color: #fff; opacity: .85; }
+.ed-block-title b { flex-shrink: 0; white-space: nowrap; }

@@ -19,7 +19,8 @@ const when = (d: string) => {
 };
 
 export default function AdminPage() {
-  const [state, setState] = useState<'loading' | 'denied' | 'ok'>('loading');
+  const [state, setState] = useState<'loading' | 'denied' | 'failed' | 'ok'>('loading');
+  const [loadErr, setLoadErr] = useState('');
   const [reports, setReports] = useState<AdminReport[]>([]);
   const [disabled, setDisabled] = useState<Disabled[]>([]);
   const [total, setTotal] = useState(0);
@@ -34,12 +35,17 @@ export default function AdminPage() {
   const load = useCallback(async () => {
     try {
       const r = await api.admin();
-      setReports(r.reports);
-      setDisabled(r.disabled);
+      setReports(Array.isArray(r.reports) ? r.reports : []);
+      setDisabled(Array.isArray(r.disabled) ? r.disabled : []);
       setTotal(r.totalPages ?? 0);
       setState('ok');
-    } catch {
-      setState('denied');
+    } catch (e) {
+      const m = (e as Error).message || '';
+      if (/not allowed|forbidden|403|sign/i.test(m) || !m) setState('denied');
+      else {
+        setLoadErr(m);
+        setState('failed');
+      }
     }
   }, []);
 
@@ -101,6 +107,18 @@ export default function AdminPage() {
   const peekOpenReports = useMemo(() => peek?.data?.reports.filter((r) => r.status === 'open').length ?? 0, [peek]);
 
   if (state === 'loading') return <div className="sl-root"><div className="sl-status">Loading…</div></div>;
+  if (state === 'failed') {
+    return (
+      <div className="sl-root">
+        <div className="sl-card sl-signin">
+          <Logo size={36} />
+          <h2>Could not load reports</h2>
+          <p>{loadErr}</p>
+          <button className="sl-btn" onClick={() => { setState('loading'); load(); }}>Try again</button>
+        </div>
+      </div>
+    );
+  }
   if (state === 'denied') {
     return (
       <div className="sl-root">

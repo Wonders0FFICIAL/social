@@ -10,6 +10,7 @@ export interface ProfileDoc {
   displayName: string;
   bio: string;
   avatarUrl: string;
+  ogImage?: string; // custom link-preview image (own upload or https url)
   theme?: Theme;
   pages?: any[]; // v2 pages, or old pages with `kind`
   // legacy (v1) fields, removed on next save
@@ -163,6 +164,7 @@ export function toPublic(doc: ProfileDoc) {
     displayName: doc.displayName,
     bio: doc.bio,
     avatarUrl: doc.avatarUrl,
+    ...(doc.ogImage ? { ogImage: doc.ogImage } : {}),
     theme: 'theme' in t ? t.theme : DEFAULT_THEME,
     pages: upgradePages(doc),
   };

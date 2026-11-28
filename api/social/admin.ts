@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { images, messages, profiles, reports, toPublic } from '../_lib/db.js';
 import { getSession, isAdmin } from '../_lib/session.js';
-import { USERNAME_RE } from '../_lib/validate.js';
+import { LOOKUP_RE } from '../_lib/validate.js';
 
 // Admin only (Google accounts listed in the ADMIN_EMAILS env var).
 //
@@ -21,7 +21,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.method === 'GET') {
       const view = String(req.query.view ?? '').toLowerCase().trim();
       if (view) {
-        if (!USERNAME_RE.test(view)) return res.status(400).json({ error: 'Bad username' });
+        if (!LOOKUP_RE.test(view)) return res.status(400).json({ error: 'Bad username' });
         const p = await profs.findOne({ username: view });
         const list = await reps.find({ username: view }).sort({ createdAt: -1 }).limit(50).toArray();
         return res.status(200).json({
@@ -38,7 +38,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
       const q = String(req.query.q ?? '').toLowerCase().trim().replace(/^@/, '');
       if (q) {
-        const p = USERNAME_RE.test(q) ? await profs.findOne({ username: q }) : null;
+        const p = LOOKUP_RE.test(q) ? await profs.findOne({ username: q }) : null;
         const open = p ? await reps.countDocuments({ username: q, status: 'open' }) : 0;
         return res.status(200).json({
           found: p ? { username: p.username, displayName: p.displayName, disabled: p.disabled === true, open } : null,
@@ -92,7 +92,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (req.method === 'POST') {
       const username = String(req.body?.username ?? '').toLowerCase();
-      if (!USERNAME_RE.test(username)) return res.status(400).json({ error: 'Bad username' });
+      if (!LOOKUP_RE.test(username)) return res.status(400).json({ error: 'Bad username' });
 
       switch (req.body?.action) {
         case 'disable':

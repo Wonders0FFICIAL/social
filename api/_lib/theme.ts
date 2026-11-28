@@ -10,6 +10,8 @@ export interface Theme {
   bgDim: number; // 0-80, % black overlay on the background image
   bgPattern: 'none' | 'dots' | 'grid' | 'lines' | 'noise';
   textColor: string;
+  /** colour of the bio and @handle; '' = automatic (text colour, slightly faded) */
+  bioColor: string;
   btnStyle: 'fill' | 'outline' | 'soft';
   btnShape: 'square' | 'rounded' | 'pill';
   btnColor: string;
@@ -34,6 +36,7 @@ export const DEFAULT_THEME: Theme = {
   bgDim: 0,
   bgPattern: 'none',
   textColor: '#18181b',
+  bioColor: '',
   btnStyle: 'fill',
   btnShape: 'rounded',
   btnColor: '#18181b',
@@ -82,6 +85,7 @@ export function cleanTheme(raw: any): { theme: Theme } | { error: string } {
       bgDim: int(r.bgDim, 0, 80, D.bgDim),
       bgPattern: pick(r.bgPattern, ['none', 'dots', 'grid', 'lines', 'noise'] as const, D.bgPattern),
       textColor: hex(r.textColor, D.textColor),
+      bioColor: cleanColorOrEmpty(r.bioColor),
       btnStyle: pick(r.btnStyle, ['fill', 'outline', 'soft'] as const, D.btnStyle),
       btnShape: pick(r.btnShape, ['square', 'rounded', 'pill'] as const, D.btnShape),
       btnColor: hex(r.btnColor, D.btnColor),
@@ -100,7 +104,7 @@ export function cleanTheme(raw: any): { theme: Theme } | { error: string } {
 }
 
 export const PAGE_THEME_KEYS = [
-  'bgType', 'bg1', 'bg2', 'bgAngle', 'bgImage', 'bgDim', 'bgPattern', 'textColor',
+  'bgType', 'bg1', 'bg2', 'bgAngle', 'bgImage', 'bgDim', 'bgPattern', 'textColor', 'bioColor',
   'btnStyle', 'btnShape', 'btnColor', 'btnTextColor', 'btnBorder', 'btnShadow', 'font', 'spacing', 'anim',
 ] as const;
 
@@ -136,7 +140,10 @@ export function cleanLinkStyle(raw: any): LinkStyle | undefined {
   if (has('anim') && ['none', 'lift', 'pop'].includes(raw.anim)) o.anim = raw.anim;
   if (has('size') && ['sm', 'md', 'lg'].includes(raw.size)) o.size = raw.size;
   if (has('textAlign') && ['left', 'center'].includes(raw.textAlign)) o.textAlign = raw.textAlign;
-  for (const k of ['btnColor', 'btnTextColor', 'btnBorder'] as const) {
+  const w = cleanWidth(raw.width);
+  if (w) o.width = w;
+  if (w && has('place') && ['left', 'right'].includes(raw.place)) o.place = raw.place;
+  for (const k of ['btnColor', 'btnTextColor', 'btnBorder', 'descColor'] as const) {
     if (typeof raw[k] === 'string' && HEX.test(raw[k])) o[k] = raw[k].toLowerCase();
   }
   return Object.keys(o).length ? o : undefined;
@@ -145,4 +152,10 @@ export function cleanLinkStyle(raw: any): LinkStyle | undefined {
 /** '' or a #rrggbb colour */
 export function cleanColorOrEmpty(v: unknown): string {
   return typeof v === 'string' && HEX.test(v) ? v.toLowerCase() : '';
+}
+
+/** 30-100 (%), or undefined when it is the full width (the default) or invalid */
+export function cleanWidth(v: unknown): number | undefined {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 30 && n < 100 ? n : undefined;
 }

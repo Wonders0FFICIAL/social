@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { profiles, toPublic } from '../_lib/db.js';
 import { getSession, isAdmin } from '../_lib/session.js';
+import { canUseShortName } from '../_lib/validate.js';
 
 // GET /api/social/me -> who am I + my profile (if I made one)
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -17,6 +18,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       name: session.name,
       picture: session.picture,
       admin: isAdmin(session),
+      shortName: canUseShortName(session.email),
       disabled: doc?.disabled === true,
       profile: doc ? toPublic(doc) : null,
     });

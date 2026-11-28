@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { clientKey, profiles, rateLimit, reports } from '../_lib/db.js';
-import { USERNAME_RE } from '../_lib/validate.js';
+import { LOOKUP_RE } from '../_lib/validate.js';
 
 export const REASONS = ['spam', 'impersonation', 'harmful', 'adult', 'copyright', 'other'] as const;
 
@@ -10,7 +10,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const b = req.body ?? {};
     const username = String(b.username ?? '').toLowerCase();
-    if (!USERNAME_RE.test(username)) return res.status(404).json({ error: 'Not found' });
+    if (!LOOKUP_RE.test(username)) return res.status(404).json({ error: 'Not found' });
 
     const reason = REASONS.includes(b.reason) ? String(b.reason) : 'other';
     const details = String(b.details ?? '').trim().slice(0, 500);

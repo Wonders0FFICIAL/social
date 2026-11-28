@@ -96,6 +96,14 @@ export function TextControls({ t, setTheme }: TP) {
     <div className="ed-group">
       <h4>Text</h4>
       <Color label="Text colour" value={t.textColor} onChange={(v) => setTheme({ textColor: v })} />
+      <div className="ed-field">
+        <Color label="Bio and @handle colour" value={t.bioColor || t.textColor} onChange={(v) => setTheme({ bioColor: v })} />
+        {t.bioColor && (
+          <button type="button" className="ed-link-btn" onClick={() => setTheme({ bioColor: '' })}>
+            Use text colour
+          </button>
+        )}
+      </div>
       <Field label="Font">
         <div className="ed-fonts">
           {(Object.keys(FONTS) as (keyof typeof FONTS)[]).map((f) => (

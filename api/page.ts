@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { profiles } from './_lib/db.js';
-import { USERNAME_RE } from './_lib/validate.js';
+import { LOOKUP_RE } from './_lib/validate.js';
 
 // Link-preview crawlers (Discord, X, Slack, WhatsApp, ...) don't run JavaScript, so
 // vercel.json sends *only their requests* for /<username> here. People get the normal app.
@@ -14,7 +14,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const origin = `https://${host}`;
     const username = String(req.query.u ?? '').toLowerCase();
 
-    const doc = USERNAME_RE.test(username) ? await (await profiles()).findOne({ username }) : null;
+    const doc = LOOKUP_RE.test(username) ? await (await profiles()).findOne({ username }) : null;
     const live = doc && !doc.disabled ? doc : null;
 
     const title = live ? `${live.displayName} (@${live.username})` : 'social';
@@ -22,8 +22,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ? live.bio || `${live.displayName}'s links, photos and more.`
       : 'One page for all your links, photos and videos.';
     const url = live ? `${origin}/${live.username}` : origin;
+    // A custom link-preview image wins; otherwise we draw a card from the page's theme.
+    const custom = live?.ogImage;
+    const customUrl = custom
+      ? /^https:\/\//.test(custom)
+        ? custom
+        : `${origin}${custom}`
+      : '';
     const image = live
-      ? `${origin}/api/og?u=${live.username}&v=${live.updatedAt.getTime()}`
+      ? customUrl || `${origin}/api/og?u=${live.username}&v=${live.updatedAt.getTime()}`
       : `${origin}/logo-512.png`;
 
     const html = `<!doctype html>
@@ -38,9 +45,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${esc(image)}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+${customUrl ? "" : '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'}<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(image)}">

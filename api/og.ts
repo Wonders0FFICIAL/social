@@ -3,13 +3,13 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { images, profiles, toPublic } from './_lib/db.js';
 import { OWN_IMG } from './_lib/clean.js';
 import { renderOgCard } from './_lib/ogcard.js';
-import { USERNAME_RE } from './_lib/validate.js';
+import { LOOKUP_RE } from './_lib/validate.js';
 
 // GET /api/og?u=<username> -> 1200x630 PNG link-preview card
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const username = String(req.query.u ?? '').toLowerCase();
-    if (!USERNAME_RE.test(username)) return res.status(404).end();
+    if (!LOOKUP_RE.test(username)) return res.status(404).end();
 
     const doc = await (await profiles()).findOne({ username });
     if (!doc || doc.disabled) return res.status(404).end();

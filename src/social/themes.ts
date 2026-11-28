@@ -10,6 +10,7 @@ export const DEFAULT_THEME: Theme = {
   bgDim: 0,
   bgPattern: 'none',
   textColor: '#18181b',
+  bioColor: '',
   btnStyle: 'fill',
   btnShape: 'rounded',
   btnColor: '#18181b',
@@ -37,7 +38,7 @@ export const FONTS: Record<Theme['font'], string> = {
 };
 
 export const PAGE_THEME_KEYS = [
-  'bgType', 'bg1', 'bg2', 'bgAngle', 'bgImage', 'bgDim', 'bgPattern', 'textColor',
+  'bgType', 'bg1', 'bg2', 'bgAngle', 'bgImage', 'bgDim', 'bgPattern', 'textColor', 'bioColor',
   'btnStyle', 'btnShape', 'btnColor', 'btnTextColor', 'btnBorder', 'btnShadow', 'font', 'spacing', 'anim',
 ] as const;
 
@@ -120,6 +121,7 @@ export function navVars(t: Theme): Record<string, string> {
 export function themeVars(t: Theme): CSSProperties {
   return {
     '--text': t.textColor,
+    ...(t.bioColor ? { '--bio': t.bioColor } : {}),
     '--btn': t.btnColor,
     '--btn-text': t.btnTextColor,
     '--btn-border': t.btnBorder || t.btnColor,
@@ -140,6 +142,7 @@ export interface Preset {
 }
 
 const base = (t: Partial<Theme>): Partial<Theme> => ({
+  bioColor: '',
   bgImage: '',
   bgDim: 0,
   bgPattern: 'none',

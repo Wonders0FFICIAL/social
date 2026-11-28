@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { cleanIcon, cleanImage, cleanLinkUrl, cleanPageIcon, cleanUrl } from './clean.js';
 import { parseEmbed } from './embed.js';
-import { cleanColorOrEmpty, cleanLinkStyle, cleanPageTheme, cleanTheme, type Theme } from './theme.js';
-import type { Align, Block, PageDoc } from './types.js';
+import { cleanColorOrEmpty, cleanLinkStyle, cleanPageTheme, cleanTheme, cleanWidth, type Theme } from './theme.js';
+import type { Align, Block, PageDoc, Place, Size } from './types.js';
 
 // Usernames nobody should be able to claim.
 const RESERVED = new Set([
@@ -14,7 +14,13 @@ const RESERVED = new Set([
   'inbox', 'report', 'contact',
 ]);
 
+/** What a username may look like when someone creates it. */
 export const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+/** What we accept when *looking up* a page (two-letter names exist for one special account). */
+export const LOOKUP_RE = /^[a-z0-9_]{2,20}$/;
+/** The only Google account that may use a two-letter username (including @jr). */
+export const SHORT_NAME_EMAIL = (process.env.SHORT_NAME_EMAIL || 'jr.official.help@gmail.com').toLowerCase();
+export const canUseShortName = (email?: string) => !!email && email.toLowerCase() === SHORT_NAME_EMAIL;
 
 // These are abuse guards, not product limits. Images live outside the profile
 // document (see api/social/img.ts), so the document stays small.
@@ -28,6 +34,7 @@ export interface CleanProfile {
   displayName: string;
   bio: string;
   avatarUrl: string;
+  ogImage?: string;
   theme: Theme;
   pages: PageDoc[];
 }
@@ -37,6 +44,14 @@ type R<T> = { value: T } | { error: string };
 const id = (raw: unknown): string =>
   String(raw ?? '').replace(/[^\w-]/g, '').slice(0, 36) || randomUUID();
 const str = (raw: unknown, max: number): string => String(raw ?? '').trim().slice(0, max);
+const place = (raw: unknown): Place | undefined => (raw === 'left' || raw === 'right' ? raw : undefined);
+const sizing = (b: any) => {
+  const width = cleanWidth(b?.width);
+  const pl = width ? place(b?.place) : undefined;
+  return { ...(width ? { width } : {}), ...(pl ? { place: pl } : {}) };
+};
+const sizeOf = (raw: unknown): { size?: Size } =>
+  raw === 'sm' || raw === 'lg' ? { size: raw } : {};
 const align = (raw: unknown): Align => (raw === 'left' ? 'left' : 'center');
 const oneOf = <T extends string>(v: unknown, list: readonly T[], d: T): T =>
   list.includes(v as T) ? (v as T) : d;
@@ -101,7 +116,7 @@ function cleanBlock(b: any, where: string): R<Block> {
         items.push({ id: id(it?.id), icon, url });
       }
       return {
-        value: { ...base, type: 'socials', items, style: oneOf(b.style, ['plain', 'filled', 'outline'] as const, 'filled') },
+        value: { ...base, type: 'socials', items, style: oneOf(b.style, ['plain', 'filled', 'outline'] as const, 'filled'), ...sizeOf(b.size) },
       };
     }
     case 'gallery': {
@@ -119,6 +134,7 @@ function cleanBlock(b: any, where: string): R<Block> {
           type: 'gallery',
           images,
           layout: oneOf(b.layout, ['grid2', 'grid3', 'carousel', 'masonry'] as const, 'grid2'),
+          ...sizing(b),
         },
       };
     }
@@ -127,14 +143,14 @@ function cleanBlock(b: any, where: string): R<Block> {
       if (src === null) return { error: `An image on ${where} is invalid` };
       const url = b.url ? cleanLinkUrl(b.url) : '';
       if (url === null) return { error: `An image link on ${where} is invalid` };
-      return { value: { ...base, type: 'image', src, caption: str(b.caption, 120), url } };
+      return { value: { ...base, type: 'image', src, caption: str(b.caption, 120), url, ...sizing(b) } };
     }
     case 'embed': {
       const url = str(b.url, 300);
       if (!parseEmbed(url)) {
         return { error: `An embed on ${where} isn't supported. Use YouTube, Instagram, Spotify, TikTok or Vimeo links` };
       }
-      return { value: { ...base, type: 'embed', url } };
+      return { value: { ...base, type: 'embed', url, ...sizing(b), ...sizeOf(b.size) } };
     }
     case 'divider':
       return { value: { ...base, type: 'divider', style: oneOf(b.style, ['line', 'dots', 'space'] as const, 'line') } };
@@ -148,6 +164,8 @@ function cleanBlock(b: any, where: string): R<Block> {
           subtitle: str(b.subtitle, 160),
           button: str(b.button, 24) || 'Send',
           success: str(b.success, 120) || 'Thanks! Got it.',
+          ...sizing(b),
+          ...sizeOf(b.size),
         },
       };
     default:
@@ -186,14 +204,16 @@ function cleanPages(raw: unknown): R<PageDoc[]> {
   return { value: pages };
 }
 
-export function cleanProfile(body: any): { data: CleanProfile } | { error: string } {
+export function cleanProfile(body: any, email?: string): { data: CleanProfile } | { error: string } {
   if (!body || typeof body !== 'object') return { error: 'Bad request' };
 
   const username = String(body.username ?? '').trim().toLowerCase();
-  if (!USERNAME_RE.test(username)) {
-    return { error: 'Username must be 3-20 characters: a-z, 0-9 and underscore' };
+  const special = canUseShortName(email);
+  if (!(special ? LOOKUP_RE : USERNAME_RE).test(username)) {
+    return { error: `Username must be ${special ? 2 : 3}-20 characters: a-z, 0-9 and underscore` };
   }
-  if (RESERVED.has(username)) return { error: 'That username is reserved' };
+  // the special account may use 'jr' and any two-letter name; nobody else may
+  if (RESERVED.has(username) && !(special && username === 'jr')) return { error: 'That username is reserved' };
 
   const displayName = str(body.displayName, 40);
   if (!displayName) return { error: 'Add a display name' };
@@ -204,6 +224,9 @@ export function cleanProfile(body: any): { data: CleanProfile } | { error: strin
   const t = cleanTheme(body.theme);
   if ('error' in t) return { error: t.error };
 
+  const ogImage = cleanImage(body.ogImage);
+  if (ogImage === null || ogImage.startsWith('data:')) return { error: 'The link preview image must be an https image URL or an uploaded image' };
+
   const pages = cleanPages(body.pages);
   if ('error' in pages) return { error: pages.error };
 
@@ -213,6 +236,7 @@ export function cleanProfile(body: any): { data: CleanProfile } | { error: strin
     bio: str(body.bio, 160),
     avatarUrl,
     theme: t.theme,
+    ...(ogImage ? { ogImage } : {}),
     pages: pages.value,
   };
 

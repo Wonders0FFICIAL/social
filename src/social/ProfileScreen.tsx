@@ -74,6 +74,7 @@ function linkLook(b: LinkBlock, ctx: Ctx, defaultAlign: 'left' | 'center') {
   if (st.btnColor) css['--btn'] = st.btnColor;
   if (st.btnTextColor) css['--btn-text'] = st.btnTextColor;
   if (st.btnBorder || st.btnColor) css['--btn-border'] = st.btnBorder || st.btnColor!;
+  if (st.descColor) css['--desc'] = st.descColor;
   if (st.btnShape) {
     css['--radius'] = RADIUS[st.btnShape];
     css['--radius-card'] = CARD_RADIUS[st.btnShape];
@@ -85,11 +86,27 @@ function linkLook(b: LinkBlock, ctx: Ctx, defaultAlign: 'left' | 'center') {
     'data-anim': st.anim ?? th.anim,
     'data-size': st.size ?? 'md',
     'data-talign': st.textAlign ?? defaultAlign,
+    'data-narrow': st.width && st.width < 100 ? '1' : undefined,
     'data-custom': st.btnColor || st.btnTextColor || st.btnBorder ? '1' : undefined,
   };
 }
 
+/** Narrower-than-column blocks: a wrapper that sets the width and where it sits. */
+function Sized({ width, place, children }: { width?: number; place?: 'left' | 'center' | 'right'; children: React.ReactNode }) {
+  if (!width || width >= 100) return <>{children}</>;
+  const m = place === 'left' ? '0 auto 0 0' : place === 'right' ? '0 0 0 auto' : '0 auto';
+  return <div className="sl-sized" style={{ width: `${width}%`, margin: m }}>{children}</div>;
+}
+
 function LinkView({ b, ctx }: { b: LinkBlock; ctx: Ctx }) {
+  return (
+    <Sized width={b.style?.width} place={b.style?.place}>
+      <LinkInner b={b} ctx={ctx} />
+    </Sized>
+  );
+}
+
+function LinkInner({ b, ctx }: { b: LinkBlock; ctx: Ctx }) {
   const text = (
     <span className="sl-link-text">
       <b>{b.title || 'Untitled'}</b>
@@ -151,7 +168,9 @@ function GalleryView({ b, ctx }: { b: GalleryBlock; ctx: Ctx }) {
   );
 }
 
-function EmbedCard({ url, preview }: { url: string; preview?: boolean }) {
+const SPOTIFY_H = { sm: 80, md: 152, lg: 352 } as const;
+
+function EmbedCard({ url, preview, size }: { url: string; preview?: boolean; size?: 'sm' | 'md' | 'lg' }) {
   const info = parseEmbed(url);
   const [play, setPlay] = useState(false);
   if (!info) return preview ? <div className="sl-empty">Paste a video, post or song link</div> : null;
@@ -214,7 +233,7 @@ function EmbedCard({ url, preview }: { url: string; preview?: boolean }) {
     <div className="sl-embed-wrap" style={narrow}>
       <div
         className="sl-embed"
-        style={info.vertical ? { aspectRatio: '9 / 16' } : info.height ? { height: info.height } : { aspectRatio: '16 / 9' }}
+        style={info.vertical ? { aspectRatio: '9 / 16' } : info.height ? { height: info.provider === 'spotify' && size ? SPOTIFY_H[size] : info.height } : { aspectRatio: '16 / 9' }}
       >
         <iframe
           src={info.provider === 'youtube' ? `${info.src}?autoplay=1&rel=0&playsinline=1` : info.src}
@@ -261,7 +280,7 @@ function ContactForm({ b, ctx }: { b: ContactBlock; ctx: Ctx }) {
   }
 
   return (
-    <form className="sl-contact" onSubmit={submit}>
+    <form className="sl-contact" data-size={b.size ?? 'md'} onSubmit={submit}>
       {b.title && <h3>{b.title}</h3>}
       {b.subtitle && <p>{b.subtitle}</p>}
       {state === 'done' ? (
@@ -336,13 +355,13 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
 
     case 'socials':
       return (
-        <div className={`sl-socials ${b.style}`}>
+        <div className={`sl-socials ${b.style}`} data-size={b.size ?? 'md'}>
           {b.items.length === 0 && ctx.preview && <div className="sl-empty">Add social icons</div>}
           {b.items.map((s) => {
             const nm = iconName(s.icon) ?? autoIconFor(s.url) ?? 'link';
             return (
               <a key={s.id} {...linkProps(s.url, ctx.preview)} aria-label={nm} className="sl-social">
-                <Icon name={nm} size={20} />
+                <Icon name={nm} size={b.size === 'sm' ? 16 : b.size === 'lg' ? 26 : 20} />
               </a>
             );
           })}
@@ -350,7 +369,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
       );
 
     case 'gallery':
-      return <GalleryView b={b} ctx={ctx} />;
+      return <Sized width={b.width} place={b.place}><GalleryView b={b} ctx={ctx} /></Sized>;
 
     case 'image': {
       if (!b.src) return ctx.preview ? <div className="sl-empty">Add an image</div> : null;
@@ -365,21 +384,23 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
         />
       );
       return (
-        <figure className="sl-figure">
-          {b.url ? <a {...linkProps(b.url, ctx.preview)}>{img}</a> : img}
-          {b.caption && <figcaption>{b.caption}</figcaption>}
-        </figure>
+        <Sized width={b.width} place={b.place}>
+          <figure className="sl-figure">
+            {b.url ? <a {...linkProps(b.url, ctx.preview)}>{img}</a> : img}
+            {b.caption && <figcaption>{b.caption}</figcaption>}
+          </figure>
+        </Sized>
       );
     }
 
     case 'embed':
-      return <EmbedCard url={b.url} preview={ctx.preview} />;
+      return <Sized width={b.width} place={b.place}><EmbedCard url={b.url} preview={ctx.preview} size={b.size} /></Sized>;
 
     case 'divider':
       return <div className={`sl-divider ${b.style}`} />;
 
     case 'contact':
-      return <ContactForm b={b} ctx={ctx} />;
+      return <Sized width={b.width} place={b.place}><ContactForm b={b} ctx={ctx} /></Sized>;
   }
 }
 

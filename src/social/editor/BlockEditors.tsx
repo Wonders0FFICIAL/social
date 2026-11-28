@@ -5,7 +5,7 @@ import { parseEmbed } from '../embed';
 import { hostOf, iconLabel as iconLabelOf } from '../icons';
 import { Icon, autoIconFor, iconName } from '../icons';
 import type { Block, BlockType, GalleryBlock, LinkStyle, SocialsBlock, Theme } from '../types';
-import { BlockCtx, ColorOverride, Field, IconGrid, ImagePicker, LinkIconPicker, LinkStyleEditor, MultiUpload, Seg, move, uid, useReorder, validUrl } from './controls';
+import { BlockCtx, ColorOverride, Field, IconGrid, ImagePicker, LinkIconPicker, LinkStyleEditor, MultiUpload, Seg, SizeFields, move, uid, useReorder, validUrl } from './controls';
 import { useContext } from 'react';
 
 type P<B extends Block> = { b: B; set: (patch: Partial<B>) => void };
@@ -127,6 +127,13 @@ function SocialsEd({ b, set }: P<SocialsBlock>) {
           options={[{ v: 'filled', label: 'Filled' }, { v: 'outline', label: 'Outline' }, { v: 'plain', label: 'Plain' }]}
         />
       </Field>
+      <Field label="Icon size">
+        <Seg
+          value={b.size ?? 'md'}
+          onChange={(v) => set({ size: v === 'md' ? undefined : v })}
+          options={[{ v: 'sm', label: 'Small' }, { v: 'md', label: 'Medium' }, { v: 'lg', label: 'Large' }]}
+        />
+      </Field>
       <div className="ed-rows">
         {b.items.map((it, i) => {
           const nm = iconName(it.icon) ?? autoIconFor(it.url) ?? 'link';
@@ -174,6 +181,7 @@ function GalleryEd({ b, set }: P<GalleryBlock>) {
     set({ images: b.images.map((x, j) => (j === i ? { ...x, caption } : x)) });
   return (
     <>
+      <SizeFields width={b.width} place={b.place} onChange={(p) => set(p)} />
       <Field label="Layout">
         <Seg
           value={b.layout}
@@ -210,6 +218,7 @@ function ImageEd({ b, set }: P<Extract<Block, { type: 'image' }>>) {
       <Field label="Picture">
         <ImagePicker kind="card" value={b.src} onChange={(v) => set({ src: v })} />
       </Field>
+      <SizeFields width={b.width} place={b.place} onChange={(p) => set(p)} />
       <Field label="Caption" hint="optional">
         <input className="ed-input" maxLength={120} value={b.caption} onChange={(e) => set({ caption: e.target.value })} />
       </Field>
@@ -228,6 +237,20 @@ function EmbedEd({ b, set }: P<Extract<Block, { type: 'embed' }>>) {
         <input className={`ed-input${b.url && !info ? ' bad' : ''}`} placeholder="Paste a YouTube, Instagram, Spotify, TikTok or Vimeo link" maxLength={500} value={b.url} onChange={(e) => set({ url: e.target.value.trim() })} />
       </Field>
       {b.url && <div className={`ed-badge${info ? '' : ' bad'}`}>{info ? `${info.provider} link detected` : 'Not a supported link'}</div>}
+      {info && !info.card && (
+        <>
+          <SizeFields width={b.width} place={b.place} onChange={(p) => set(p)} label={info.vertical ? 'Video width' : 'Width'} />
+          {info.provider === 'spotify' && (
+            <Field label="Player height">
+              <Seg
+                value={b.size ?? 'md'}
+                onChange={(v) => set({ size: v === 'md' ? undefined : v })}
+                options={[{ v: 'sm', label: 'Slim' }, { v: 'md', label: 'Standard' }, { v: 'lg', label: 'Tall' }]}
+              />
+            </Field>
+          )}
+        </>
+      )}
     </>
   );
 }
@@ -243,6 +266,14 @@ function DividerEd({ b, set }: P<Extract<Block, { type: 'divider' }>>) {
 function ContactEd({ b, set }: P<Extract<Block, { type: 'contact' }>>) {
   return (
     <>
+      <Field label="Size">
+        <Seg
+          value={b.size ?? 'md'}
+          onChange={(v) => set({ size: v === 'md' ? undefined : v })}
+          options={[{ v: 'sm', label: 'Small' }, { v: 'md', label: 'Medium' }, { v: 'lg', label: 'Large' }]}
+        />
+      </Field>
+      <SizeFields width={b.width} place={b.place} onChange={(p) => set(p)} />
       <Field label="Collect">
         <Seg
           value={b.mode}

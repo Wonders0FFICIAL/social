@@ -2,7 +2,7 @@ import { ObjectId } from 'mongodb';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { clientKey, messages, profiles, rateLimit, upgradePages } from '../_lib/db.js';
 import { getSession } from '../_lib/session.js';
-import { USERNAME_RE } from '../_lib/validate.js';
+import { LOOKUP_RE } from '../_lib/validate.js';
 
 // POST   /api/social/contact              public: submit a contact / subscribe form
 // GET    /api/social/contact              owner: my inbox
@@ -21,7 +21,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
 
       const username = String(b.username ?? '').toLowerCase();
-      if (!USERNAME_RE.test(username)) return res.status(404).json({ error: 'Not found' });
+      if (!LOOKUP_RE.test(username)) return res.status(404).json({ error: 'Not found' });
 
       const email = String(b.email ?? '').trim().slice(0, 200);
       if (!EMAIL.test(email)) return res.status(400).json({ error: 'Enter a valid email address' });

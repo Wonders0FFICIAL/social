@@ -42,7 +42,7 @@ export default function Editor() {
   const draftJson = useMemo(() => JSON.stringify(draft), [draft]);
   const dirty = draftJson !== saved;
   const wide = w >= 960;
-  const issues = useMemo(() => lint(draft), [draft]);
+  const issues = useMemo(() => lint(draft, { shortName: me?.shortName }), [draft, me?.shortName]);
   const errors = issues.filter((i) => i.level === 'error');
   const published = savedName !== null;
 
@@ -149,7 +149,7 @@ export default function Editor() {
       if (saving.current) return;
       const cur = draftRef.current;
       const json = JSON.stringify(cur);
-      const probs = lint(cur).filter((i) => i.level === 'error');
+      const probs = lint(cur, { shortName: me?.shortName }).filter((i) => i.level === 'error');
       if (probs.length) {
         if (manual) {
           setStatus({ kind: 'error', text: probs.length === 1 ? probs[0].text : `${probs.length} things to fix first` });
@@ -188,7 +188,7 @@ export default function Editor() {
         bump((n) => n + 1);
       }
     },
-    [go, savedName],
+    [go, savedName, me?.shortName],
   );
 
   const saveRef = useRef(save);
@@ -350,7 +350,7 @@ export default function Editor() {
                       onChange={(e) => set({ username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') })}
                     />
                   </div>
-                  <small>3-20 characters: letters, numbers, underscore.{published && draft.username !== savedName ? ' Changing it changes your link.' : ''}</small>
+                  <small>{me?.shortName ? '2' : '3'}-20 characters: letters, numbers, underscore.{published && draft.username !== savedName ? ' Changing it changes your link.' : ''}</small>
                 </label>
                 <label className="ed-field">
                   <span>Display name</span>
@@ -374,6 +374,16 @@ export default function Editor() {
                       ) : null
                     }
                   />
+                </div>
+                <div className="ed-field">
+                  <span>Link preview image</span>
+                  <small>Shown when your link is shared on Discord, X, WhatsApp and similar. Leave it empty for an automatic card.</small>
+                  <div className="ed-ogcard" style={draft.ogImage ? { backgroundImage: `url(${JSON.stringify(draft.ogImage)})` } : undefined}>
+                    {!draft.ogImage && <div className="ed-ogauto">Automatic card with your name, bio and colours</div>}
+                    <span>{draft.displayName || 'Your name'} (@{draft.username || 'username'})</span>
+                  </div>
+                  <div className="ed-ogpick"><ImagePicker kind="og" compact value={draft.ogImage ?? ''} onChange={(v) => set({ ogImage: v || undefined })} /></div>
+                  <small>Best at 1200 x 630. Other sizes are cropped to fit.</small>
                 </div>
                 <div className="ed-field">
                   <span>Picture shape</span>

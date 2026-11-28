@@ -290,7 +290,7 @@ export default function Editor() {
           </div>
           {published && (
             <>
-              <a className="ed-btn sm icon" href={`/${savedName}`} target="_blank" rel="noopener">
+              <a className="ed-btn sm icon ed-desk" href={`/${savedName}`} target="_blank" rel="noopener">
                 <LuExternalLink size={14} /><span>View live</span>
               </a>
               <button className="ed-btn sm icon" onClick={() => setShare({ fresh: false })}>
@@ -306,9 +306,9 @@ export default function Editor() {
             {published ? 'Save' : 'Publish'}
           </button>
           {me?.admin && (
-            <Link className="ed-btn sm icon ghost" to="/admin" title="Moderation" aria-label="Moderation"><LuShield size={14} /></Link>
+            <Link className="ed-btn sm icon ghost ed-desk" to="/admin" title="Moderation" aria-label="Moderation"><LuShield size={14} /></Link>
           )}
-          <button className="ed-btn sm icon ghost" onClick={signOut} title="Sign out" aria-label="Sign out"><LuLogOut size={14} /></button>
+          <button className="ed-btn sm icon ghost ed-desk" onClick={signOut} title="Sign out" aria-label="Sign out"><LuLogOut size={14} /></button>
         </div>
       </header>
 
@@ -388,7 +388,12 @@ export default function Editor() {
 
             {tab === 'pages' && <PagesTab draft={draft} set={set} sel={sel} setSel={setPageSel} focus={focus} />}
             {tab === 'look' && <AppearanceTab t={t} setTheme={setTheme} />}
-            {tab === 'inbox' && <InboxTab />}
+            <div className="ed-account">
+              {published && <a className="ed-btn sm icon" href={`/${savedName}`} target="_blank" rel="noopener"><LuExternalLink size={14} /><span>View live</span></a>}
+              {me?.admin && <Link className="ed-btn sm icon" to="/admin"><LuShield size={14} /><span>Moderation</span></Link>}
+              <button className="ed-btn sm icon" onClick={signOut}><LuLogOut size={14} /><span>Sign out</span></button>
+            </div>
+            {tab === 'inbox' && <InboxTab hasForm={draft.pages.some((pg) => pg.blocks.some((b) => b.type === 'contact'))} />}
           </div>
         )}
 

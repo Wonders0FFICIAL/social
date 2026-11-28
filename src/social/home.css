@@ -120,7 +120,8 @@
 .hm-foot a { color: var(--ink); }
 
 @media (max-width: 899px) {
-  .hm-hero { grid-template-columns: 1fr; gap: 56px; padding-bottom: 64px; }
+  .hm-hero { grid-template-columns: minmax(0, 1fr); gap: 56px; padding-bottom: 64px; }
+  .hm-hero-text, .hm-hero-phone { min-width: 0; }
   .hm-hero-text { text-align: center; }
   .hm-hero-text > p, .hm-claim { margin-inline: auto; }
   .hm-note { padding-left: 0; }
@@ -130,6 +131,9 @@
   .hm-final { margin-top: 96px; padding-block: 80px; }
 }
 @media (max-width: 480px) {
+  .hm-hero { padding: 28px 18px 56px; }
+  .hm-hero-text h1 { font-size: clamp(40px, 12.5vw, 56px); }
+  .hm-hero-text > p { font-size: 16px; }
   .hm-claim { padding-left: 16px; }
   .hm-claim-prefix { font-size: 13px; }
   .hm-claim-btn { padding: 11px 14px; }

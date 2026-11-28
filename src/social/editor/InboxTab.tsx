@@ -11,7 +11,7 @@ function csv(rows: InboxMessage[]): string {
     .join('\n');
 }
 
-export default function InboxTab() {
+export default function InboxTab({ hasForm = false }: { hasForm?: boolean }) {
   const [rows, setRows] = useState<InboxMessage[] | null>(null);
   const [err, setErr] = useState('');
 
@@ -43,7 +43,9 @@ export default function InboxTab() {
       {rows === null && !err && <div className="ed-hint">Loading…</div>}
       {rows && rows.length === 0 && (
         <div className="ed-hint">
-          Nothing yet. Add a <b>Contact form</b> block to a page and submissions will land here.
+          {hasForm
+            ? 'No messages yet. When someone uses your contact form, their message will show up here.'
+            : <>No messages yet. Add a <b>Contact form</b> block to a page and submissions will land here.</>}
         </div>
       )}
       {rows && rows.length > 0 && (

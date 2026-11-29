@@ -1,5 +1,5 @@
 import { cleanImage } from './clean.js';
-import type { LinkStyle, PageTheme } from './types.js';
+import type { ContactColors, LinkStyle, PageTheme, SocialStyle } from './types.js';
 
 export interface Theme {
   bgType: 'solid' | 'gradient' | 'image';
@@ -12,6 +12,11 @@ export interface Theme {
   textColor: string;
   /** colour of the bio and @handle; '' = automatic (text colour, slightly faded) */
   bioColor: string;
+  /** page navigation colours; '' = automatic */
+  navBg: string;
+  navColor: string;
+  navActiveBg: string;
+  navActiveColor: string;
   btnStyle: 'fill' | 'outline' | 'soft';
   btnShape: 'square' | 'rounded' | 'pill';
   btnColor: string;
@@ -37,6 +42,10 @@ export const DEFAULT_THEME: Theme = {
   bgPattern: 'none',
   textColor: '#18181b',
   bioColor: '',
+  navBg: '',
+  navColor: '',
+  navActiveBg: '',
+  navActiveColor: '',
   btnStyle: 'fill',
   btnShape: 'rounded',
   btnColor: '#18181b',
@@ -86,6 +95,10 @@ export function cleanTheme(raw: any): { theme: Theme } | { error: string } {
       bgPattern: pick(r.bgPattern, ['none', 'dots', 'grid', 'lines', 'noise'] as const, D.bgPattern),
       textColor: hex(r.textColor, D.textColor),
       bioColor: cleanColorOrEmpty(r.bioColor),
+      navBg: cleanColorOrEmpty(r.navBg),
+      navColor: cleanColorOrEmpty(r.navColor),
+      navActiveBg: cleanColorOrEmpty(r.navActiveBg),
+      navActiveColor: cleanColorOrEmpty(r.navActiveColor),
       btnStyle: pick(r.btnStyle, ['fill', 'outline', 'soft'] as const, D.btnStyle),
       btnShape: pick(r.btnShape, ['square', 'rounded', 'pill'] as const, D.btnShape),
       btnColor: hex(r.btnColor, D.btnColor),
@@ -143,7 +156,7 @@ export function cleanLinkStyle(raw: any): LinkStyle | undefined {
   const w = cleanWidth(raw.width);
   if (w) o.width = w;
   if (w && has('place') && ['left', 'right'].includes(raw.place)) o.place = raw.place;
-  for (const k of ['btnColor', 'btnTextColor', 'btnBorder', 'descColor'] as const) {
+  for (const k of ['btnColor', 'btnTextColor', 'btnBorder', 'descColor', 'iconColor'] as const) {
     if (typeof raw[k] === 'string' && HEX.test(raw[k])) o[k] = raw[k].toLowerCase();
   }
   return Object.keys(o).length ? o : undefined;
@@ -158,4 +171,24 @@ export function cleanColorOrEmpty(v: unknown): string {
 export function cleanWidth(v: unknown): number | undefined {
   const n = Math.round(Number(v));
   return Number.isFinite(n) && n >= 20 && n < 100 ? n : undefined;
+}
+
+export const FONT_KEYS = ['sans', 'serif', 'mono', 'rounded', 'grotesk', 'poppins', 'display', 'script'] as const;
+
+/** A single social icon's own style: only valid keys survive. */
+export function cleanSocialStyle(raw: any): SocialStyle | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const o: SocialStyle = {};
+  if (['filled', 'outline', 'plain'].includes(raw.look)) o.look = raw.look;
+  if (['circle', 'rounded', 'square'].includes(raw.shape)) o.shape = raw.shape;
+  if (raw.size === 'sm' || raw.size === 'lg') o.size = raw.size;
+  for (const k of ['color', 'iconColor'] as const) if (typeof raw[k] === 'string' && HEX.test(raw[k])) o[k] = raw[k].toLowerCase();
+  return Object.keys(o).length ? o : undefined;
+}
+
+export function cleanContactColors(raw: any): ContactColors | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const o: ContactColors = {};
+  for (const k of ['bg', 'text', 'btn', 'btnText', 'border'] as const) if (typeof raw[k] === 'string' && HEX.test(raw[k])) o[k] = raw[k].toLowerCase();
+  return Object.keys(o).length ? o : undefined;
 }

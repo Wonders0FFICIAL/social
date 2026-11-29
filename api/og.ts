@@ -1,7 +1,6 @@
-import { ObjectId } from 'mongodb';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { images, profiles, toPublic } from './_lib/db.js';
-import { OWN_IMG } from './_lib/clean.js';
+import { profiles, toPublic } from './_lib/db.js';
+import { imageToDataUri } from './_lib/imgfetch.js';
 import { renderOgCard } from './_lib/ogcard.js';
 import { LOOKUP_RE } from './_lib/validate.js';
 
@@ -15,15 +14,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!doc || doc.disabled) return res.status(404).end();
     const p = toPublic(doc);
 
-    // Only our own stored images (or legacy inline ones) are embedded. We never
-    // fetch arbitrary URLs from the server.
-    let avatar = '';
-    if (OWN_IMG.test(p.avatarUrl)) {
-      const id = p.avatarUrl.split('=')[1];
-      const img = await (await images()).findOne({ _id: new ObjectId(id) });
-      if (img && img.size < 1_500_000) avatar = `data:${img.mime};base64,${Buffer.from(img.data.buffer).toString('base64')}`;
-    } else if (/^data:image\/(jpeg|png|webp);base64,/.test(p.avatarUrl)) {
-      avatar = p.avatarUrl;
+    // Images are fetched through a guarded helper (own uploads, or public https images only).
+    const [avatar, bg] = await Promise.all([
+      imageToDataUri(p.avatarUrl),
+      p.theme.bgType === 'image' ? imageToDataUri(p.theme.bgImage) : Promise.resolve(''),
+    ]);
+    const links: string[] = [];
+    for (const b of p.pages[0]?.blocks ?? []) {
+      if (b.hidden) continue;
+      if (b.type === 'link' && b.title) links.push(b.title);
+      if (links.length >= 3) break;
     }
 
     const png = await renderOgCard({
@@ -32,6 +32,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       bio: p.bio,
       theme: p.theme,
       avatar,
+      bg,
+      links,
       host: String(req.headers['x-forwarded-host'] || req.headers.host || 'social.jrofficial.org'),
     });
 

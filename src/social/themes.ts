@@ -11,6 +11,10 @@ export const DEFAULT_THEME: Theme = {
   bgPattern: 'none',
   textColor: '#18181b',
   bioColor: '',
+  navBg: '',
+  navColor: '',
+  navActiveBg: '',
+  navActiveColor: '',
   btnStyle: 'fill',
   btnShape: 'rounded',
   btnColor: '#18181b',
@@ -109,12 +113,18 @@ export function navVars(t: Theme): Record<string, string> {
   if (Math.abs(lum(on) - lum(surface)) < 0.18) on = t.textColor;
   if (Math.abs(lum(on) - lum(surface)) < 0.18) on = ink;
   const onFg = lum(on) > 0.5 ? '#111111' : '#ffffff';
+  // user picks win; whatever is left on automatic is worked out from what they picked
+  const bg = t.navBg || surface;
+  const userInk = lum(bg) > 0.45 ? '#18181b' : '#fafafa';
+  const fgC = t.navColor || (t.navBg ? mix(bg, userInk, 0.8) : fg);
+  const onC = t.navActiveBg || (t.navBg && Math.abs(lum(on) - lum(bg)) < 0.18 ? fgC : on);
+  const onFgC = t.navActiveColor || (lum(onC) > 0.5 ? '#111111' : '#ffffff');
   return {
-    '--nav-bg': surface,
-    '--nav-line': mix(surface, ink, 0.16),
-    '--nav-fg': fg,
-    '--nav-on': on,
-    '--nav-on-fg': onFg,
+    '--nav-bg': bg,
+    '--nav-line': mix(bg, userInk, 0.16),
+    '--nav-fg': fgC,
+    '--nav-on': onC,
+    '--nav-on-fg': onFgC,
   };
 }
 
@@ -143,6 +153,10 @@ export interface Preset {
 
 const base = (t: Partial<Theme>): Partial<Theme> => ({
   bioColor: '',
+  navBg: '',
+  navColor: '',
+  navActiveBg: '',
+  navActiveColor: '',
   bgImage: '',
   bgDim: 0,
   bgPattern: 'none',

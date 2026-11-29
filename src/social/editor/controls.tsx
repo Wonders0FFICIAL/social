@@ -4,7 +4,7 @@ import { Icon, ICONS, autoIconFor, iconName } from '../icons';
 import { uploadImage, type ImageKind } from '../image';
 import { isImageIcon } from '../ProfileScreen';
 import { DEFAULT_THEME, SWATCHES } from '../themes';
-import type { LinkStyle, Place, Theme } from '../types';
+import type { LinkStyle, Place, Radius, Theme } from '../types';
 
 export const MAX_BYTES = 1_500_000;
 
@@ -359,18 +359,20 @@ export function ColorOverride({
   value,
   fallback,
   onChange,
+  resetLabel = 'Use page colour',
 }: {
   label: string;
   value: string | undefined;
   fallback: string;
   onChange: (v: string) => void;
+  resetLabel?: string;
 }) {
   return (
     <div className="ed-field">
       <Color label={label} value={value || fallback} onChange={onChange} />
       {value && (
         <button type="button" className="ed-link-btn" onClick={() => onChange('')}>
-          Use page colour
+          {resetLabel}
         </button>
       )}
     </div>
@@ -458,13 +460,15 @@ export function LinkStyleEditor({
               options={[{ v: 'none', label: 'None' }, { v: 'lift', label: 'Lift' }, { v: 'pop', label: 'Pop' }]}
             />
           </Field>
-          {variant !== 'featured' && (
-            <>
-              <ColorOverride label="Colour" value={st.btnColor} fallback={theme.btnColor} onChange={(v) => set({ btnColor: v || undefined })} />
-              <ColorOverride label="Text colour" value={st.btnTextColor} fallback={theme.btnTextColor} onChange={(v) => set({ btnTextColor: v || undefined })} />
-            </>
-          )}
+          <ColorOverride
+            label={variant === 'card' ? 'Card background (below the image)' : variant === 'featured' ? 'Banner colour (behind the image)' : 'Colour'}
+            value={st.btnColor}
+            fallback={theme.btnColor}
+            onChange={(v) => set({ btnColor: v || undefined })}
+          />
+          <ColorOverride label={variant === 'button' ? 'Text colour' : 'Title colour'} value={st.btnTextColor} fallback={theme.btnTextColor} onChange={(v) => set({ btnTextColor: v || undefined })} />
           <ColorOverride label="Description colour" value={st.descColor} fallback={st.btnTextColor || theme.btnTextColor} onChange={(v) => set({ descColor: v || undefined })} />
+          <ColorOverride label="Icon colour" value={st.iconColor} fallback={st.btnTextColor || theme.btnTextColor} onChange={(v) => set({ iconColor: v || undefined })} />
           <ColorOverride label="Border colour" value={st.btnBorder} fallback={st.btnColor || theme.btnBorder || theme.btnColor} onChange={(v) => set({ btnBorder: v || undefined })} />
           <div className="ed-actions">
             <button type="button" className="ed-btn sm" disabled={!hasKeys(style)} onClick={() => onChange(undefined)}>
@@ -530,4 +534,29 @@ export function useReorder<T>(items: T[], onChange: (next: T[]) => void, axis: '
   });
 
   return { grab, target, indicator, dragging: drag?.from ?? null };
+}
+
+/** Corner radius + border colour for pictures, galleries and players. */
+export function FrameFields({
+  radius,
+  border,
+  onChange,
+}: {
+  radius: Radius | undefined;
+  border: string | undefined;
+  onChange: (p: { radius?: Radius; border?: string }) => void;
+}) {
+  const { theme } = useContext(BlockCtx);
+  return (
+    <>
+      <Field label="Corners">
+        <Seg
+          value={radius ?? 'auto'}
+          onChange={(v) => onChange({ radius: v === 'auto' ? undefined : v, border })}
+          options={[{ v: 'auto', label: 'Page' }, { v: 'none', label: 'Sharp' }, { v: 'sm', label: 'Soft' }, { v: 'md', label: 'Round' }, { v: 'lg', label: 'Extra' }]}
+        />
+      </Field>
+      <ColorOverride label="Border" value={border} fallback={theme.textColor} onChange={(v) => onChange({ radius, border: v || undefined })} resetLabel="No border" />
+    </>
+  );
 }

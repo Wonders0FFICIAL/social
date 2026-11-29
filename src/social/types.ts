@@ -9,6 +9,11 @@ export interface Theme {
   textColor: string;
   /** colour of the bio and @handle; '' = automatic */
   bioColor: string;
+  /** page navigation colours; '' = automatic */
+  navBg: string;
+  navColor: string;
+  navActiveBg: string;
+  navActiveColor: string;
   btnStyle: 'fill' | 'outline' | 'soft';
   btnShape: 'square' | 'rounded' | 'pill';
   btnColor: string;
@@ -41,6 +46,7 @@ export interface LinkStyle {
   place?: Place;
   /** colour of the small description under the title */
   descColor?: string;
+  iconColor?: string;
 }
 /** Per-page overrides of the global theme. */
 export type PageTheme = Partial<Pick<Theme,
@@ -51,6 +57,26 @@ export type LinkVariant = 'button' | 'card' | 'featured';
 export type Align = 'left' | 'center';
 export type Place = 'left' | 'center' | 'right';
 export type Size = 'sm' | 'md' | 'lg';
+export type Radius = 'none' | 'sm' | 'md' | 'lg';
+export type TextSize = 'sm' | 'md' | 'lg' | 'xl';
+
+/** One social icon's own look; anything missing follows the row. */
+export interface SocialStyle {
+  look?: 'filled' | 'outline' | 'plain';
+  shape?: 'circle' | 'rounded' | 'square';
+  /** background / border colour */
+  color?: string;
+  iconColor?: string;
+  size?: Size;
+}
+/** Colours of a contact form (missing = automatic). */
+export interface ContactColors {
+  bg?: string;
+  text?: string;
+  btn?: string;
+  btnText?: string;
+  border?: string;
+}
 
 interface Base {
   id: string;
@@ -60,9 +86,13 @@ interface Base {
 }
 /** Blocks that can be made narrower than the column. */
 interface Sizable extends Base {
-  /** width in % of the column (30-100, missing = 100) */
+  /** width in % of the column (20-100, missing = 100) */
   width?: number;
   place?: Place;
+  /** corner radius (missing = the page's card radius) */
+  radius?: Radius;
+  /** border colour (missing = no border) */
+  border?: string;
 }
 export interface LinkBlock extends Base {
   type: 'link';
@@ -81,17 +111,22 @@ export interface HeadingBlock extends Base {
   subtitle: string;
   align: Align;
   color?: string;
+  size?: TextSize;
+  font?: Theme['font'];
 }
 export interface TextBlock extends Base {
   type: 'text';
   text: string;
   align: Align;
   color?: string;
+  size?: TextSize;
+  font?: Theme['font'];
 }
 export interface SocialItem {
   id: string;
   icon: string;
   url: string;
+  style?: SocialStyle;
 }
 export interface SocialsBlock extends Base {
   type: 'socials';
@@ -124,6 +159,7 @@ export interface EmbedBlock extends Sizable {
 export interface DividerBlock extends Base {
   type: 'divider';
   style: 'line' | 'dots' | 'space';
+  color?: string;
 }
 export interface ContactBlock extends Sizable {
   type: 'contact';
@@ -133,6 +169,7 @@ export interface ContactBlock extends Sizable {
   button: string;
   success: string;
   size?: Size;
+  colors?: ContactColors;
 }
 
 export type Block =

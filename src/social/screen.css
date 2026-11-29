@@ -168,6 +168,7 @@
   padding: 0 6px;
 }
 .sl-ico {
+  color: var(--ico, inherit);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -313,11 +314,11 @@
 .sl-divider.line {
   height: 1px;
   margin: 6px 0;
-  background: color-mix(in srgb, var(--text) 22%, transparent);
+  background: var(--dv, color-mix(in srgb, var(--text) 22%, transparent));
 }
 .sl-divider.dots {
   height: 20px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--text) 40%, transparent) 2px, transparent 2.5px) center / 18px 8px repeat-x;
+  background: radial-gradient(circle, var(--dv, color-mix(in srgb, var(--text) 40%, transparent)) 2px, transparent 2.5px) center / 18px 8px repeat-x;
 }
 .sl-divider.space {
   height: 18px;
@@ -340,14 +341,19 @@
   text-decoration: none;
   transition: transform 0.15s;
 }
-.sl-socials.filled .sl-social {
-  color: var(--btn-text);
-  background: var(--btn);
-  border: 2px solid var(--btn-border);
+.sl-social[data-look='filled'] {
+  color: var(--si, var(--btn-text));
+  background: var(--sc, var(--btn));
+  border: 2px solid var(--sc, var(--btn-border));
 }
-.sl-socials.outline .sl-social {
-  border: 2px solid var(--btn-border);
+.sl-social[data-look='outline'] {
+  color: var(--si, var(--text));
+  border: 2px solid var(--sc, var(--btn-border));
 }
+.sl-social[data-look='plain'] { color: var(--si, var(--text)); }
+.sl-social[data-shape='rounded'] { border-radius: 14px; }
+.sl-social[data-shape='square'] { border-radius: 4px; }
+.sl-social[data-shape='circle'] { border-radius: 50%; }
 .sl-social:hover {
   transform: translateY(-2px);
 }
@@ -719,11 +725,14 @@
 .sl-featured[data-size='lg'] { min-height: 230px; }
 .sl-cardlink[data-custom] { color: var(--btn-text); background: var(--btn); border: 2px solid var(--btn-border); backdrop-filter: none; }
 .sl-featured[data-custom] { border: 2px solid var(--btn-border); }
+.sl-featured[data-text] { color: var(--btn-text); }
+.sl-featured[data-text] .sl-link-text small { color: var(--desc, var(--btn-text)); }
+.sl-cardlink[data-custom] .sl-link-text small { color: var(--desc, var(--btn-text)); }
 
 /* sizing: narrower blocks, bigger/smaller icons and forms */
 .sl-sized { min-width: 0; }
-.sl-socials[data-size='sm'] .sl-social { width: 34px; height: 34px; }
-.sl-socials[data-size='lg'] .sl-social { width: 56px; height: 56px; }
+.sl-social[data-isize='sm'] { width: 34px; height: 34px; }
+.sl-social[data-isize='lg'] { width: 56px; height: 56px; }
 .sl-contact[data-size='sm'] { gap: 8px; padding: 12px; }
 .sl-contact[data-size='sm'] h3 { font-size: 14px; }
 .sl-contact[data-size='sm'] .sl-field, .sl-contact[data-size='sm'] .sl-submit { padding-block: 7px; font-size: 13px; }
@@ -743,3 +752,17 @@
 .sl-cell .sl-link { padding-inline: 10px; gap: 8px; }
 .sl-cell .sl-link .sl-link-text b { font-size: 14px; }
 .sl-cell .sl-embed-wrap { max-width: none !important; }
+
+/* per-element looks */
+.sl-heading[data-tsize='sm'] h3 { font-size: 15px; }
+.sl-heading[data-tsize='lg'] h3 { font-size: 24px; }
+.sl-heading[data-tsize='xl'] h3 { font-size: 32px; line-height: 1.1; }
+.sl-text[data-tsize='sm'] { font-size: 13px; }
+.sl-text[data-tsize='lg'] { font-size: 18px; }
+.sl-text[data-tsize='xl'] { font-size: 24px; line-height: 1.3; }
+.sl-looked .sl-image, .sl-looked .sl-embed, .sl-looked .sl-gal-item, .sl-looked .sl-gallery.carousel .sl-gal-item { border-radius: var(--fr, var(--radius-card)); overflow: hidden; }
+.sl-looked[data-b] .sl-image, .sl-looked[data-b] .sl-embed, .sl-looked[data-b] .sl-gal-item { border: 2px solid var(--fb); }
+.sl-contact[data-colors] { background: var(--c-bg, color-mix(in srgb, var(--text) 9%, transparent)); color: var(--c-text, var(--text)); border-color: var(--c-border, color-mix(in srgb, var(--text) 16%, transparent)); }
+.sl-contact[data-colors] .sl-field { color: var(--c-text, var(--text)); border-color: var(--c-border, color-mix(in srgb, var(--text) 24%, transparent)); }
+.sl-contact[data-colors] .sl-field::placeholder { color: var(--c-text, var(--text)); }
+.sl-contact[data-colors] .sl-submit { background: var(--c-btn, var(--btn)); color: var(--c-btn-text, var(--btn-text)); border-color: var(--c-btn, var(--btn-border)); }

@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { cleanIcon, cleanImage, cleanLinkUrl, cleanPageIcon, cleanUrl } from './clean.js';
 import { parseEmbed } from './embed.js';
-import { cleanColorOrEmpty, cleanLinkStyle, cleanPageTheme, cleanTheme, cleanWidth, type Theme } from './theme.js';
-import type { Align, Block, PageDoc, Place, Size } from './types.js';
+import { FONT_KEYS, cleanColorOrEmpty, cleanContactColors, cleanLinkStyle, cleanPageTheme, cleanSocialStyle, cleanTheme, cleanWidth, type Theme } from './theme.js';
+import type { Align, Block, PageDoc, Place, Radius, Size, TextSize } from './types.js';
 
 // Usernames nobody should be able to claim.
 const RESERVED = new Set([
@@ -48,7 +48,19 @@ const place = (raw: unknown): Place | undefined => (raw === 'left' || raw === 'r
 const sizing = (b: any) => {
   const width = cleanWidth(b?.width);
   const pl = width ? place(b?.place) : undefined;
-  return { ...(width ? { width } : {}), ...(pl ? { place: pl } : {}) };
+  const radius: Radius | undefined = ['none', 'sm', 'md', 'lg'].includes(b?.radius) ? b.radius : undefined;
+  const border = cleanColorOrEmpty(b?.border);
+  return {
+    ...(width ? { width } : {}),
+    ...(pl ? { place: pl } : {}),
+    ...(radius ? { radius } : {}),
+    ...(border ? { border } : {}),
+  };
+};
+const textLook = (b: any) => {
+  const size: TextSize | undefined = ['sm', 'lg', 'xl'].includes(b?.size) ? b.size : undefined;
+  const font = (FONT_KEYS as readonly string[]).includes(b?.font) ? b.font : undefined;
+  return { ...(size ? { size } : {}), ...(font ? { font } : {}) };
 };
 const sizeOf = (raw: unknown): { size?: Size } =>
   raw === 'sm' || raw === 'lg' ? { size: raw } : {};
@@ -93,6 +105,7 @@ function cleanBlock(b: any, where: string): R<Block> {
           subtitle: str(b.subtitle, 200),
           align: align(b.align),
           ...(cleanColorOrEmpty(b.color) ? { color: cleanColorOrEmpty(b.color) } : {}),
+          ...textLook(b),
         },
       };
     case 'text':
@@ -103,6 +116,7 @@ function cleanBlock(b: any, where: string): R<Block> {
           text: String(b.text ?? '').trim().slice(0, 3000),
           align: align(b.align),
           ...(cleanColorOrEmpty(b.color) ? { color: cleanColorOrEmpty(b.color) } : {}),
+          ...textLook(b),
         },
       };
     case 'socials': {
@@ -113,7 +127,8 @@ function cleanBlock(b: any, where: string): R<Block> {
         const url = cleanLinkUrl(it?.url);
         if (!url) return { error: `A social icon on ${where} needs a valid link` };
         const icon = cleanPageIcon(it?.icon);
-        items.push({ id: id(it?.id), icon, url });
+        const st = cleanSocialStyle(it?.style);
+        items.push({ id: id(it?.id), icon, url, ...(st ? { style: st } : {}) });
       }
       return {
         value: { ...base, type: 'socials', items, style: oneOf(b.style, ['plain', 'filled', 'outline'] as const, 'filled'), ...sizeOf(b.size) },
@@ -153,7 +168,7 @@ function cleanBlock(b: any, where: string): R<Block> {
       return { value: { ...base, type: 'embed', url, ...sizing(b), ...sizeOf(b.size) } };
     }
     case 'divider':
-      return { value: { ...base, type: 'divider', style: oneOf(b.style, ['line', 'dots', 'space'] as const, 'line') } };
+      return { value: { ...base, type: 'divider', style: oneOf(b.style, ['line', 'dots', 'space'] as const, 'line'), ...(cleanColorOrEmpty(b.color) ? { color: cleanColorOrEmpty(b.color) } : {}) } };
     case 'contact':
       return {
         value: {
@@ -166,6 +181,7 @@ function cleanBlock(b: any, where: string): R<Block> {
           success: str(b.success, 120) || 'Thanks! Got it.',
           ...sizing(b),
           ...sizeOf(b.size),
+          ...(cleanContactColors(b.colors) ? { colors: cleanContactColors(b.colors) } : {}),
         },
       };
     default:

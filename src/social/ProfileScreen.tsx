@@ -3,7 +3,7 @@ import { FaCheck, FaPlay } from 'react-icons/fa6';
 import { api } from './api';
 import { parseEmbed } from './embed';
 import { autoIconFor, hostOf, Icon, iconName } from './icons';
-import { CARD_RADIUS, effectiveTheme, imageLayer, RADIUS, themeVars } from './themes';
+import { CARD_RADIUS, effectiveTheme, FONTS, imageLayer, RADIUS, themeVars } from './themes';
 import type {
   Block,
   ContactBlock,
@@ -75,6 +75,7 @@ function linkLook(b: LinkBlock, ctx: Ctx, defaultAlign: 'left' | 'center') {
   if (st.btnTextColor) css['--btn-text'] = st.btnTextColor;
   if (st.btnBorder || st.btnColor) css['--btn-border'] = st.btnBorder || st.btnColor!;
   if (st.descColor) css['--desc'] = st.descColor;
+  if (st.iconColor) css['--ico'] = st.iconColor;
   if (st.btnShape) {
     css['--radius'] = RADIUS[st.btnShape];
     css['--radius-card'] = CARD_RADIUS[st.btnShape];
@@ -88,14 +89,31 @@ function linkLook(b: LinkBlock, ctx: Ctx, defaultAlign: 'left' | 'center') {
     'data-talign': st.textAlign ?? defaultAlign,
     'data-narrow': st.width && st.width < 100 ? '1' : undefined,
     'data-custom': st.btnColor || st.btnTextColor || st.btnBorder ? '1' : undefined,
+    'data-text': st.btnTextColor ? '1' : undefined,
   };
 }
 
 /** Narrower-than-column blocks: a wrapper that sets the width and where it sits. */
-function Sized({ width, place, children }: { width?: number; place?: 'left' | 'center' | 'right'; children: React.ReactNode }) {
-  if (!width || width >= 100) return <>{children}</>;
+const FRAME_R = { none: '0', sm: '8px', md: '14px', lg: '24px' } as const;
+function Sized({
+  width, place, radius, border, children,
+}: { width?: number; place?: 'left' | 'center' | 'right'; radius?: keyof typeof FRAME_R; border?: string; children: React.ReactNode }) {
+  const looked = !!radius || !!border;
+  const vars: Record<string, string> = {};
+  if (radius) vars['--fr'] = FRAME_R[radius];
+  if (border) vars['--fb'] = border;
+  if ((!width || width >= 100) && !looked) return <>{children}</>;
   const m = place === 'left' ? '0 auto 0 0' : place === 'right' ? '0 0 0 auto' : '0 auto';
-  return <div className="sl-sized" style={{ width: `${width}%`, margin: m }}>{children}</div>;
+  const narrow = !!width && width < 100;
+  return (
+    <div
+      className={`sl-sized${looked ? ' sl-looked' : ''}`}
+      data-b={border ? '1' : undefined}
+      style={{ ...(narrow ? { width: `${width}%`, margin: m } : {}), ...vars } as React.CSSProperties}
+    >
+      {children}
+    </div>
+  );
 }
 
 function LinkView({ b, ctx }: { b: LinkBlock; ctx: Ctx }) {
@@ -250,6 +268,24 @@ function EmbedCard({ url, preview, size }: { url: string; preview?: boolean; siz
   );
 }
 
+const textStyle = (b: { color?: string; font?: Theme['font'] }): React.CSSProperties | undefined => {
+  const o: Record<string, string> = {};
+  if (b.color) o.color = b.color;
+  if (b.font) o.fontFamily = FONTS[b.font];
+  return Object.keys(o).length ? o : undefined;
+};
+const contactVars = (b: ContactBlock): React.CSSProperties | undefined => {
+  const c = b.colors;
+  if (!c) return undefined;
+  const o: Record<string, string> = {};
+  if (c.bg) o['--c-bg'] = c.bg;
+  if (c.text) o['--c-text'] = c.text;
+  if (c.btn) o['--c-btn'] = c.btn;
+  if (c.btnText) o['--c-btn-text'] = c.btnText;
+  if (c.border) o['--c-border'] = c.border;
+  return o as React.CSSProperties;
+};
+
 function ContactForm({ b, ctx }: { b: ContactBlock; ctx: Ctx }) {
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
@@ -280,7 +316,7 @@ function ContactForm({ b, ctx }: { b: ContactBlock; ctx: Ctx }) {
   }
 
   return (
-    <form className="sl-contact" data-size={b.size ?? 'md'} onSubmit={submit}>
+    <form className="sl-contact" data-size={b.size ?? 'md'} data-colors={b.colors ? '1' : undefined} style={contactVars(b)} onSubmit={submit}>
       {b.title && <h3>{b.title}</h3>}
       {b.subtitle && <p>{b.subtitle}</p>}
       {state === 'done' ? (
@@ -344,14 +380,14 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
 
     case 'heading':
       return (
-        <div className={`sl-heading ${b.align}`} style={b.color ? { color: b.color } : undefined}>
+        <div className={`sl-heading ${b.align}`} data-tsize={b.size} style={textStyle(b)}>
           <h3>{b.text}</h3>
           {b.subtitle && <p>{b.subtitle}</p>}
         </div>
       );
 
     case 'text':
-      return <p className={`sl-text ${b.align}`} style={b.color ? { color: b.color } : undefined}>{b.text}</p>;
+      return <p className={`sl-text ${b.align}`} data-tsize={b.size} style={textStyle(b)}>{b.text}</p>;
 
     case 'socials':
       return (
@@ -359,9 +395,23 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
           {b.items.length === 0 && ctx.preview && <div className="sl-empty">Add social icons</div>}
           {b.items.map((s) => {
             const nm = iconName(s.icon) ?? autoIconFor(s.url) ?? 'link';
+            const st = s.style ?? {};
+            const sz = st.size ?? b.size ?? 'md';
+            const vars: Record<string, string> = {};
+            if (st.color) vars['--sc'] = st.color;
+            if (st.iconColor) vars['--si'] = st.iconColor;
             return (
-              <a key={s.id} {...linkProps(s.url, ctx.preview)} aria-label={nm} className="sl-social">
-                <Icon name={nm} size={b.size === 'sm' ? 16 : b.size === 'lg' ? 26 : 20} />
+              <a
+                key={s.id}
+                {...linkProps(s.url, ctx.preview)}
+                aria-label={nm}
+                className="sl-social"
+                data-look={st.look ?? b.style}
+                data-shape={st.shape}
+                data-isize={sz}
+                style={Object.keys(vars).length ? (vars as React.CSSProperties) : undefined}
+              >
+                <Icon name={nm} size={sz === 'sm' ? 16 : sz === 'lg' ? 26 : 20} />
               </a>
             );
           })}
@@ -369,7 +419,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
       );
 
     case 'gallery':
-      return <Sized width={b.width} place={b.place}><GalleryView b={b} ctx={ctx} /></Sized>;
+      return <Sized width={b.width} place={b.place} radius={b.radius} border={b.border}><GalleryView b={b} ctx={ctx} /></Sized>;
 
     case 'image': {
       if (!b.src) return ctx.preview ? <div className="sl-empty">Add an image</div> : null;
@@ -384,7 +434,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
         />
       );
       return (
-        <Sized width={b.width} place={b.place}>
+        <Sized width={b.width} place={b.place} radius={b.radius} border={b.border}>
           <figure className="sl-figure">
             {b.url ? <a {...linkProps(b.url, ctx.preview)}>{img}</a> : img}
             {b.caption && <figcaption>{b.caption}</figcaption>}
@@ -394,10 +444,10 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
     }
 
     case 'embed':
-      return <Sized width={b.width} place={b.place}><EmbedCard url={b.url} preview={ctx.preview} size={b.size} /></Sized>;
+      return <Sized width={b.width} place={b.place} radius={b.radius} border={b.border}><EmbedCard url={b.url} preview={ctx.preview} size={b.size} /></Sized>;
 
     case 'divider':
-      return <div className={`sl-divider ${b.style}`} />;
+      return <div className={`sl-divider ${b.style}`} style={b.color ? ({ '--dv': b.color } as React.CSSProperties) : undefined} />;
 
     case 'contact':
       return <Sized width={b.width} place={b.place}><ContactForm b={b} ctx={ctx} /></Sized>;

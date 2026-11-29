@@ -1,6 +1,6 @@
-import { bgCss, DEFAULT_THEME, FONTS, GRADIENTS, PRESETS } from '../themes';
+import { bgCss, DEFAULT_THEME, FONTS, GRADIENTS, navVars, PRESETS } from '../themes';
 import type { Theme } from '../types';
-import { Color, Field, ImagePicker, Seg } from './controls';
+import { Color, ColorOverride, Field, ImagePicker, Seg } from './controls';
 
 const FONT_LABELS: Record<string, string> = { sans: 'Inter', serif: 'Playfair', mono: 'Mono', rounded: 'Nunito', grotesk: 'Grotesk', poppins: 'Poppins', display: 'DM Serif', script: 'Caveat' };
 
@@ -170,6 +170,13 @@ export default function AppearanceTab({ t, setTheme }: TP) {
         <Field label="Navigation shows">
           <Seg value={t.navLabels} onChange={(v) => setTheme({ navLabels: v })} options={[{ v: 'text', label: 'Text' }, { v: 'icons', label: 'Icons' }, { v: 'both', label: 'Both' }]} />
         </Field>
+      </div>
+      <div className="ed-group">
+        <h4>Navigation colours</h4>
+        <ColorOverride label="Bar background" value={t.navBg} fallback={navVars(t)['--nav-bg']} onChange={(v) => setTheme({ navBg: v })} resetLabel="Automatic" />
+        <ColorOverride label="Tab text" value={t.navColor} fallback={navVars(t)['--nav-fg']} onChange={(v) => setTheme({ navColor: v })} resetLabel="Automatic" />
+        <ColorOverride label="Active tab" value={t.navActiveBg} fallback={navVars(t)['--nav-on']} onChange={(v) => setTheme({ navActiveBg: v })} resetLabel="Automatic" />
+        <ColorOverride label="Active tab text" value={t.navActiveColor} fallback={navVars(t)['--nav-on-fg']} onChange={(v) => setTheme({ navActiveColor: v })} resetLabel="Automatic" />
       </div>
     </div>
   );

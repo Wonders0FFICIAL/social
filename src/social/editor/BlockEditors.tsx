@@ -4,8 +4,9 @@ import { BLOCK_TYPES, newBlock } from '../blocks';
 import { parseEmbed } from '../embed';
 import { hostOf, iconLabel as iconLabelOf } from '../icons';
 import { Icon, autoIconFor, iconName } from '../icons';
+import { FONTS } from '../themes';
 import type { Block, BlockType, GalleryBlock, LinkStyle, SocialsBlock, Theme } from '../types';
-import { BlockCtx, ColorOverride, Field, IconGrid, ImagePicker, LinkIconPicker, LinkStyleEditor, MultiUpload, Seg, SizeFields, move, uid, useReorder, validUrl } from './controls';
+import { BlockCtx, ColorOverride, Field, FrameFields, IconGrid, ImagePicker, LinkIconPicker, LinkStyleEditor, MultiUpload, Seg, SizeFields, move, uid, useReorder, validUrl } from './controls';
 import { useContext } from 'react';
 
 type P<B extends Block> = { b: B; set: (patch: Partial<B>) => void };
@@ -83,6 +84,18 @@ function LinkEd({ b, set }: P<Extract<Block, { type: 'link' }>>) {
   );
 }
 
+const FONT_LABELS: Record<string, string> = { sans: 'Sans', serif: 'Serif', mono: 'Mono', rounded: 'Rounded', grotesk: 'Grotesk', poppins: 'Poppins', display: 'Display', script: 'Script' };
+function FontSelect({ value, onChange }: { value: Theme['font'] | undefined; onChange: (v: Theme['font'] | undefined) => void }) {
+  return (
+    <select className="ed-input" value={value ?? ''} onChange={(e) => onChange((e.target.value || undefined) as Theme['font'] | undefined)}>
+      <option value="">Page font</option>
+      {(Object.keys(FONTS) as Theme['font'][]).map((k) => (
+        <option key={k} value={k} style={{ fontFamily: FONTS[k] }}>{FONT_LABELS[k] ?? k}</option>
+      ))}
+    </select>
+  );
+}
+
 function HeadingEd({ b, set }: P<Extract<Block, { type: 'heading' }>>) {
   return (
     <>
@@ -94,6 +107,12 @@ function HeadingEd({ b, set }: P<Extract<Block, { type: 'heading' }>>) {
       </Field>
       <Field label="Alignment">
         <Seg value={b.align} onChange={(v) => set({ align: v })} options={[{ v: 'left', label: 'Left' }, { v: 'center', label: 'Centre' }]} />
+      </Field>
+      <Field label="Size">
+        <Seg value={b.size ?? 'md'} onChange={(v) => set({ size: v === 'md' ? undefined : v })} options={[{ v: 'sm', label: 'S' }, { v: 'md', label: 'M' }, { v: 'lg', label: 'L' }, { v: 'xl', label: 'XL' }]} />
+      </Field>
+      <Field label="Font">
+        <FontSelect value={b.font} onChange={(font) => set({ font })} />
       </Field>
       <BlockColor value={b.color} onChange={(color) => set({ color })} />
     </>
@@ -109,6 +128,12 @@ function TextEd({ b, set }: P<Extract<Block, { type: 'text' }>>) {
       <Field label="Alignment">
         <Seg value={b.align} onChange={(v) => set({ align: v })} options={[{ v: 'left', label: 'Left' }, { v: 'center', label: 'Centre' }]} />
       </Field>
+      <Field label="Size">
+        <Seg value={b.size ?? 'md'} onChange={(v) => set({ size: v === 'md' ? undefined : v })} options={[{ v: 'sm', label: 'S' }, { v: 'md', label: 'M' }, { v: 'lg', label: 'L' }, { v: 'xl', label: 'XL' }]} />
+      </Field>
+      <Field label="Font">
+        <FontSelect value={b.font} onChange={(font) => set({ font })} />
+      </Field>
       <BlockColor value={b.color} onChange={(color) => set({ color })} />
     </>
   );
@@ -116,8 +141,15 @@ function TextEd({ b, set }: P<Extract<Block, { type: 'text' }>>) {
 
 function SocialsEd({ b, set }: P<SocialsBlock>) {
   const [pick, setPick] = useState<string | null>(null);
+  const [styleOpen, setStyleOpen] = useState<string | null>(null);
+  const { theme } = useContext(BlockCtx);
   const upd = (i: number, patch: Partial<SocialsBlock['items'][number]>) =>
     set({ items: b.items.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+  const setItemStyle = (i: number, patch: NonNullable<SocialsBlock['items'][number]['style']>) => {
+    const next: Record<string, unknown> = { ...(b.items[i].style ?? {}), ...patch };
+    for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
+    upd(i, { style: Object.keys(next).length ? (next as never) : undefined });
+  };
   return (
     <>
       <Field label="Style">
@@ -157,6 +189,31 @@ function SocialsEd({ b, set }: P<SocialsBlock>) {
                 <button type="button" onClick={() => set({ items: move(b.items, i, 1) })} disabled={i === b.items.length - 1} aria-label="Move down"><LuArrowDown size={14} /></button>
                 <button type="button" onClick={() => set({ items: b.items.filter((_, j) => j !== i) })} aria-label="Remove"><LuTrash2 size={14} /></button>
               </div>
+              <div className="ed-row-wide">
+                <button type="button" className="ed-disclosure" onClick={() => setStyleOpen(styleOpen === it.id ? null : it.id)} aria-expanded={styleOpen === it.id}>
+                  {styleOpen === it.id ? <LuChevronDown size={16} /> : <LuChevronRight size={16} />}
+                  <b>Icon style</b>
+                  <span>{it.style && Object.keys(it.style).length ? 'Custom' : 'Same as row'}</span>
+                </button>
+                {styleOpen === it.id && (
+                  <div className="ed-linkstyle-body">
+                    <Field label="Look">
+                      <Seg value={it.style?.look ?? b.style} onChange={(v) => setItemStyle(i, { look: v })} options={[{ v: 'filled', label: 'Filled' }, { v: 'outline', label: 'Outline' }, { v: 'plain', label: 'Plain' }]} />
+                    </Field>
+                    <Field label="Shape">
+                      <Seg value={it.style?.shape ?? 'circle'} onChange={(v) => setItemStyle(i, { shape: v })} options={[{ v: 'circle', label: 'Circle' }, { v: 'rounded', label: 'Rounded' }, { v: 'square', label: 'Square' }]} />
+                    </Field>
+                    <Field label="Size">
+                      <Seg value={it.style?.size ?? b.size ?? 'md'} onChange={(v) => setItemStyle(i, { size: v })} options={[{ v: 'sm', label: 'Small' }, { v: 'md', label: 'Medium' }, { v: 'lg', label: 'Large' }]} />
+                    </Field>
+                    <ColorOverride label="Background / border" value={it.style?.color} fallback={theme.btnColor} onChange={(v) => setItemStyle(i, { color: v || undefined })} resetLabel="Use page colour" />
+                    <ColorOverride label="Icon colour" value={it.style?.iconColor} fallback={theme.btnTextColor} onChange={(v) => setItemStyle(i, { iconColor: v || undefined })} resetLabel="Use page colour" />
+                    <div className="ed-actions">
+                      <button type="button" className="ed-btn sm" disabled={!it.style} onClick={() => upd(i, { style: undefined })}>Reset this icon</button>
+                    </div>
+                  </div>
+                )}
+              </div>
               {pick === it.id && (
                 <div className="ed-row-wide">
                   <button type="button" className="ed-link-btn" onClick={() => { upd(i, { icon: '' }); setPick(null); }}>
@@ -182,6 +239,7 @@ function GalleryEd({ b, set }: P<GalleryBlock>) {
   return (
     <>
       <SizeFields width={b.width} place={b.place} onChange={(p) => set(p)} />
+      <FrameFields radius={b.radius} border={b.border} onChange={(p) => set(p)} />
       <Field label="Layout">
         <Seg
           value={b.layout}
@@ -219,6 +277,7 @@ function ImageEd({ b, set }: P<Extract<Block, { type: 'image' }>>) {
         <ImagePicker kind="card" value={b.src} onChange={(v) => set({ src: v })} />
       </Field>
       <SizeFields width={b.width} place={b.place} onChange={(p) => set(p)} />
+      <FrameFields radius={b.radius} border={b.border} onChange={(p) => set(p)} />
       <Field label="Caption" hint="optional">
         <input className="ed-input" maxLength={120} value={b.caption} onChange={(e) => set({ caption: e.target.value })} />
       </Field>
@@ -240,6 +299,7 @@ function EmbedEd({ b, set }: P<Extract<Block, { type: 'embed' }>>) {
       {info && !info.card && (
         <>
           <SizeFields width={b.width} place={b.place} onChange={(p) => set(p)} label={info.vertical ? 'Video width' : 'Width'} />
+          <FrameFields radius={b.radius} border={b.border} onChange={(p) => set(p)} />
           {info.provider === 'spotify' && (
             <Field label="Player height">
               <Seg
@@ -257,9 +317,32 @@ function EmbedEd({ b, set }: P<Extract<Block, { type: 'embed' }>>) {
 
 function DividerEd({ b, set }: P<Extract<Block, { type: 'divider' }>>) {
   return (
-    <Field label="Style">
-      <Seg value={b.style} onChange={(v) => set({ style: v })} options={[{ v: 'line', label: 'Line' }, { v: 'dots', label: 'Dots' }, { v: 'space', label: 'Space' }]} />
-    </Field>
+    <>
+      <Field label="Style">
+        <Seg value={b.style} onChange={(v) => set({ style: v })} options={[{ v: 'line', label: 'Line' }, { v: 'dots', label: 'Dots' }, { v: 'space', label: 'Space' }]} />
+      </Field>
+      {b.style !== 'space' && <BlockColor value={b.color} onChange={(color) => set({ color })} />}
+    </>
+  );
+}
+
+function ContactColorsEd({ b, set }: P<Extract<Block, { type: 'contact' }>>) {
+  const { theme } = useContext(BlockCtx);
+  const c = b.colors ?? {};
+  const put = (patch: Record<string, string | undefined>) => {
+    const next: Record<string, string | undefined> = { ...c, ...patch };
+    for (const k of Object.keys(next)) if (!next[k]) delete next[k];
+    set({ colors: Object.keys(next).length ? (next as never) : undefined });
+  };
+  return (
+    <div className="ed-group">
+      <h4>Colours</h4>
+      <ColorOverride label="Form background" value={c.bg} fallback={theme.bg1} onChange={(v) => put({ bg: v })} resetLabel="Automatic" />
+      <ColorOverride label="Text" value={c.text} fallback={theme.textColor} onChange={(v) => put({ text: v })} resetLabel="Automatic" />
+      <ColorOverride label="Border" value={c.border} fallback={theme.textColor} onChange={(v) => put({ border: v })} resetLabel="Automatic" />
+      <ColorOverride label="Button" value={c.btn} fallback={theme.btnColor} onChange={(v) => put({ btn: v })} resetLabel="Automatic" />
+      <ColorOverride label="Button text" value={c.btnText} fallback={theme.btnTextColor} onChange={(v) => put({ btnText: v })} resetLabel="Automatic" />
+    </div>
   );
 }
 
@@ -293,6 +376,7 @@ function ContactEd({ b, set }: P<Extract<Block, { type: 'contact' }>>) {
       <Field label="Thank-you message">
         <input className="ed-input" maxLength={120} value={b.success} onChange={(e) => set({ success: e.target.value })} />
       </Field>
+      <ContactColorsEd b={b} set={set} />
       <small className="ed-hint-sm">Submissions show up in your Inbox tab.</small>
     </>
   );

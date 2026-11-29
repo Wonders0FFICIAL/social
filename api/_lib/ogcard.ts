@@ -49,13 +49,38 @@ export interface OgInput {
   theme: Theme;
   /** data: URI of the avatar, or '' to draw the initial instead */
   avatar: string;
+  /** data: URI of the page background image (only used when the theme has one) */
+  bg?: string;
+  /** titles of the first few links, drawn as buttons */
+  links?: string[];
   host: string;
 }
 
 export async function renderOgCard(p: OgInput): Promise<Buffer> {
   const t = p.theme;
+  const hasBg = t.bgType === 'image' && !!p.bg;
   const background =
-    t.bgType === 'gradient' ? `linear-gradient(${t.bgAngle}deg, ${t.bg1}, ${t.bg2})` : t.bg1;
+    t.bgType === 'gradient' ? `linear-gradient(${t.bgAngle}deg, ${t.bg1}, ${t.bg2})` : hasBg ? t.bg1 : t.bgType === 'image' ? t.bg1 : t.bg1;
+  const bio = t.bioColor || t.textColor;
+  const pillR = { pill: 999, rounded: 18, square: 4 }[t.btnShape];
+  const pill = (label: string) => ({
+    type: 'div',
+    props: {
+      style: {
+        display: 'flex',
+        padding: '12px 26px',
+        marginRight: 14,
+        borderRadius: pillR,
+        fontSize: 28,
+        fontWeight: 700,
+        color: t.btnStyle === 'fill' ? t.btnTextColor : t.btnStyle === 'soft' ? t.textColor : t.btnTextColor,
+        background: t.btnStyle === 'fill' ? t.btnColor : t.btnStyle === 'soft' ? rgba(t.btnColor, 0.25) : 'transparent',
+        border: `3px solid ${t.btnStyle === 'outline' ? t.btnColor : t.btnBorder || (t.btnStyle === 'fill' ? t.btnColor : 'transparent')}`,
+      },
+      children: clip(label, 18),
+    },
+  });
+  const links = (p.links ?? []).filter(Boolean).slice(0, 3);
   const radius = { circle: 120, rounded: 56, square: 16 }[t.avatarShape];
   const name = clip(p.displayName || p.username, 26);
 
@@ -95,7 +120,15 @@ export async function renderOgCard(p: OgInput): Promise<Buffer> {
   const tree = {
     type: 'div',
     props: {
-      style: { width: 1200, height: 630, display: 'flex', background, color: t.textColor, fontFamily: 'Inter' },
+      style: {
+        width: 1200,
+        height: 630,
+        display: 'flex',
+        background,
+        color: t.textColor,
+        fontFamily: 'Inter',
+        ...(hasBg ? { backgroundImage: `linear-gradient(rgba(0,0,0,${Math.min(0.8, Math.max(0, t.bgDim / 100))}), rgba(0,0,0,${Math.min(0.8, Math.max(0, t.bgDim / 100))})), url(${p.bg})`, backgroundSize: '1200px 630px, 1200px 630px' } : {}),
+      },
       children: {
         type: 'div',
         props: {
@@ -125,7 +158,7 @@ export async function renderOgCard(p: OgInput): Promise<Buffer> {
                     { type: 'div', props: { style: { fontSize: 76, fontWeight: 700, lineHeight: 1.05 }, children: name } },
                     { type: 'div', props: { style: { fontSize: 38, marginTop: 10, opacity: 0.7 }, children: `@${p.username}` } },
                     ...(p.bio
-                      ? [{ type: 'div', props: { style: { fontSize: 34, marginTop: 22, lineHeight: 1.3, opacity: 0.88 }, children: clip(p.bio, 90) } }]
+                      ? [{ type: 'div', props: { style: { fontSize: 34, marginTop: 22, lineHeight: 1.3, color: bio, opacity: 0.9 }, children: clip(p.bio, 90) } }]
                       : []),
                   ],
                 },
@@ -136,21 +169,17 @@ export async function renderOgCard(p: OgInput): Promise<Buffer> {
         {
           type: 'div',
           props: {
-            style: { display: 'flex' },
-            children: {
-              type: 'div',
-              props: {
-                style: {
-                  display: 'flex',
-                  padding: '14px 28px',
-                  borderRadius: 999,
-                  fontSize: 30,
-                  fontWeight: 700,
-                  background: rgba(t.textColor, 0.14),
+            style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+            children: [
+              { type: 'div', props: { style: { display: 'flex' }, children: links.map(pill) } },
+              {
+                type: 'div',
+                props: {
+                  style: { display: 'flex', padding: '12px 24px', borderRadius: 999, fontSize: 26, fontWeight: 700, background: rgba(t.textColor, 0.16) },
+                  children: `${p.host}/${p.username}`,
                 },
-                children: `${p.host}/${p.username}`,
               },
-            },
+            ],
           },
         },
           ],

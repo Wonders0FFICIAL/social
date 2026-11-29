@@ -455,6 +455,7 @@ function BlockCard({
           {open ? <LuChevronDown size={16} /> : <LuChevronRight size={16} />}
           <Icon name={BLOCK_ICON[b.type]} size={14} />
           <b>{meta.label}</b>
+          {b.beside && index > 0 && <i className="ed-tag">beside</i>}
           <span>{summary(b)}</span>
         </button>
         <div className="ed-rowbtns">
@@ -470,6 +471,15 @@ function BlockCard({
       {open && (
         <div className="ed-block-body">
           <Body b={b} set={onChange} />
+          {b.type !== 'divider' && (
+            <Field label="Placement" hint={index === 0 ? 'the first block always has its own row' : 'put two or more blocks in one row'}>
+              <Seg
+                value={b.beside && index > 0 ? 'beside' : 'own'}
+                onChange={(v) => onChange({ beside: v === 'beside' ? true : undefined })}
+                options={[{ v: 'own', label: 'Own row' }, { v: 'beside', label: 'Beside the block above' }]}
+              />
+            </Field>
+          )}
         </div>
       )}
     </div>

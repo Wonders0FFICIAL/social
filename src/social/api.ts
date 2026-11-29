@@ -1,4 +1,4 @@
-import type { Me, SocialProfile, InboxMessage, AdminReport } from './types';
+import type { AccountInfo, Me, SocialProfile, InboxMessage, AdminReport } from './types';
 
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, {
@@ -17,7 +17,11 @@ const post = <T,>(url: string, body: unknown) =>
 export const api = {
   me: () => req<Me>('/api/social/me'),
   login: (credential: string) => post<{ ok: true }>('/api/social/auth', { credential }),
-  logout: () => req<null>('/api/social/auth', { method: 'DELETE' }),
+  /** signs out one account (default: the active one); `remaining` is how many are still signed in */
+  logout: (sub?: string) => req<{ remaining: number }>(`/api/social/auth${sub ? `?sub=${encodeURIComponent(sub)}` : ''}`, { method: 'DELETE' }),
+  logoutAll: () => req<{ remaining: number }>('/api/social/auth?all=1', { method: 'DELETE' }),
+  accounts: () => req<{ max: number; accounts: AccountInfo[] }>('/api/social/auth'),
+  switchAccount: (sub: string) => post<{ ok: true }>('/api/social/auth', { switch: sub }),
   get: (username: string) =>
     req<{ profile: SocialProfile }>(`/api/social/profile?username=${encodeURIComponent(username)}`),
   save: (profile: SocialProfile) =>

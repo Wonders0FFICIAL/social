@@ -154,8 +154,8 @@ export function cleanColorOrEmpty(v: unknown): string {
   return typeof v === 'string' && HEX.test(v) ? v.toLowerCase() : '';
 }
 
-/** 30-100 (%), or undefined when it is the full width (the default) or invalid */
+/** 20-100 (%), or undefined when it is the full width (the default) or invalid */
 export function cleanWidth(v: unknown): number | undefined {
   const n = Math.round(Number(v));
-  return Number.isFinite(n) && n >= 30 && n < 100 ? n : undefined;
+  return Number.isFinite(n) && n >= 20 && n < 100 ? n : undefined;
 }

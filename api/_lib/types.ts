@@ -32,6 +32,8 @@ export type PageTheme = Partial<Pick<Theme,
 interface Base {
   id: string;
   hidden?: boolean;
+  /** sits in the same row as the block above it */
+  beside?: boolean;
 }
 /** Blocks that can be made narrower than the column. */
 interface Sizable extends Base {

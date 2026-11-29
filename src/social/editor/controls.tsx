@@ -333,10 +333,10 @@ export function SizeFields({
     <>
       <label className="ed-range">
         <span>{label} <em>{w}%</em></span>
-        <input type="range" min={30} max={100} step={5} value={w} onChange={(e) => setW(Number(e.target.value))} />
+        <input type="range" min={20} max={100} step={5} value={w} onChange={(e) => setW(Number(e.target.value))} />
       </label>
-      <div className="ed-presets">
-        {[50, 75, 100].map((n) => (
+      <div className="ed-sizepresets">
+        {[33, 50, 75, 100].map((n) => (
           <button key={n} type="button" className={w === n ? 'on' : ''} onClick={() => setW(n)}>{n === 100 ? 'Full' : `${n}%`}</button>
         ))}
       </div>

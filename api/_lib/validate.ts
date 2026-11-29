@@ -58,7 +58,7 @@ const oneOf = <T extends string>(v: unknown, list: readonly T[], d: T): T =>
 
 function cleanBlock(b: any, where: string): R<Block> {
   if (!b || typeof b !== 'object') return { error: `Bad block on ${where}` };
-  const base = { id: id(b.id), hidden: b.hidden === true };
+  const base = { id: id(b.id), hidden: b.hidden === true, ...(b.beside === true && b.type !== 'divider' ? { beside: true } : {}) };
 
   switch (b.type) {
     case 'link': {
@@ -190,6 +190,7 @@ function cleanPages(raw: unknown): R<PageDoc[]> {
       if ('error' in r) return r;
       blocks.push(r.value);
     }
+    if (blocks[0]?.beside) delete blocks[0].beside; // nothing above it to sit next to
     const pt = cleanPageTheme(p?.theme);
     if ('error' in pt) return { error: pt.error };
     pages.push({

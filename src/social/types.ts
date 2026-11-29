@@ -55,6 +55,8 @@ export type Size = 'sm' | 'md' | 'lg';
 interface Base {
   id: string;
   hidden?: boolean;
+  /** sits in the same row as the block above it */
+  beside?: boolean;
 }
 /** Blocks that can be made narrower than the column. */
 interface Sizable extends Base {
@@ -196,4 +198,13 @@ export interface AdminReport {
   displayName: string | null;
   exists: boolean;
   disabled: boolean;
+}
+
+export interface AccountInfo {
+  id: string;
+  name: string;
+  email: string;
+  picture: string;
+  username: string | null;
+  active: boolean;
 }

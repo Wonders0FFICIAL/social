@@ -734,3 +734,12 @@
 .sl-link[data-narrow] .sl-link-text { padding-right: 0; }
 .sl-link[data-narrow] { padding-inline: 12px; gap: 8px; }
 .sl-link[data-narrow] .sl-link-text b { font-size: 14px; }
+
+/* blocks placed side by side */
+.sl-row { display: flex; align-items: flex-start; gap: var(--gap, 12px); }
+.sl-cell { min-width: 0; }
+.sl-cell > * { margin-inline: 0; }
+.sl-cell .sl-link .sl-link-text { padding-right: 0; }
+.sl-cell .sl-link { padding-inline: 10px; gap: 8px; }
+.sl-cell .sl-link .sl-link-text b { font-size: 14px; }
+.sl-cell .sl-embed-wrap { max-width: none !important; }

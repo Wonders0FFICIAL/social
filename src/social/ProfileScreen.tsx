@@ -404,6 +404,23 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
   }
 }
 
+/** Groups blocks into rows: a block marked "beside" joins the row of the block above it. */
+function rowsOf(blocks: Block[]): Block[][] {
+  const rows: Block[][] = [];
+  for (const b of blocks) {
+    if (b.beside && rows.length && b.type !== 'divider' && rows[rows.length - 1][0].type !== 'divider') rows[rows.length - 1].push(b);
+    else rows.push([b]);
+  }
+  return rows;
+}
+
+/** Inside a row the cell decides the width, so the block's own width is dropped. */
+function bare(b: Block): Block {
+  const o: any = { ...b, width: undefined, place: undefined };
+  if (o.style) o.style = { ...o.style, width: undefined, place: undefined };
+  return o;
+}
+
 /* ---------------- screen ---------------- */
 
 interface Props {
@@ -487,9 +504,20 @@ export default function ProfileScreen({ profile, preview, demo, activePage, onPa
           {blocks.length === 0 && preview && (
             <div className="sl-empty">This page is empty. Add blocks in the editor.</div>
           )}
-          {blocks.map((b) => (
-            <BlockView key={b.id} b={b} ctx={ctx} />
-          ))}
+          {rowsOf(blocks).map((row) =>
+            row.length === 1 ? (
+              <BlockView key={row[0].id} b={row[0]} ctx={ctx} />
+            ) : (
+              <div className="sl-row" key={row[0].id}>
+                {row.map((b) => (
+                  <div className="sl-cell" key={b.id} style={{ flex: b.type !== 'link' && 'width' in b && b.width ? `0 1 ${b.width}%` : b.type === 'link' && b.style?.width ? `0 1 ${b.style.width}%` : '1 1 0' }}>
+                    <BlockView b={bare(b)} ctx={ctx} />
+                  </div>
+                ))}
+              </div>
+            ),
+          )}
+
         </div>
       </div>
 

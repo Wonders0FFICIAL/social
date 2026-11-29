@@ -44,7 +44,7 @@ export function parseEmbed(raw: string): EmbedInfo | null {
         provider: 'youtube',
         id,
         vertical: parts[0] === 'shorts',
-        width: parts[0] === 'shorts' ? 270 : undefined,
+        width: parts[0] === 'shorts' ? 230 : undefined,
         href: `https://www.youtube.com/watch?v=${id}`,
         src: `https://www.youtube-nocookie.com/embed/${id}`,
         thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,

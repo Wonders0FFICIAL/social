@@ -4,6 +4,7 @@ import {
   LuRedo2, LuShare2, LuShield, LuUndo2, LuUser,
 } from 'react-icons/lu';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import AccountMenu from './AccountMenu';
 import { api } from './api';
 import { EMPTY_PROFILE } from './blocks';
 import AppearanceTab from './editor/AppearanceTab';
@@ -223,9 +224,11 @@ export default function Editor() {
   }, [undo, redo]);
 
   async function signOut() {
-    await api.logout().catch(() => {});
-    nav('/', { replace: true });
+    const r = await api.logout().catch(() => ({ remaining: 0 }));
+    if (r.remaining > 0) location.assign('/edit');
+    else nav('/', { replace: true });
   }
+  const leaveOk = () => !dirty || window.confirm('You have unsaved changes. Leave without saving?');
 
   if (phase === 'loading') {
     return (
@@ -308,7 +311,7 @@ export default function Editor() {
           {me?.admin && (
             <Link className="ed-btn sm icon ghost ed-desk" to="/admin" title="Moderation" aria-label="Moderation"><LuShield size={14} /></Link>
           )}
-          <button className="ed-btn sm icon ghost ed-desk" onClick={signOut} title="Sign out" aria-label="Sign out"><LuLogOut size={14} /></button>
+          <div className="ed-desk"><AccountMenu me={{ name: me?.name, picture: me?.picture }} beforeLeave={leaveOk} /></div>
         </div>
       </header>
 
@@ -401,8 +404,8 @@ export default function Editor() {
             <div className="ed-account">
               {published && <a className="ed-btn sm icon" href={`/${savedName}`} target="_blank" rel="noopener"><LuExternalLink size={14} /><span>View live</span></a>}
               {me?.admin && <Link className="ed-btn sm icon" to="/admin"><LuShield size={14} /><span>Moderation</span></Link>}
-              <button className="ed-btn sm icon" onClick={signOut}><LuLogOut size={14} /><span>Sign out</span></button>
             </div>
+            <div className="ed-account-menu"><AccountMenu inline me={{ name: me?.name, picture: me?.picture }} beforeLeave={leaveOk} /></div>
             {tab === 'inbox' && <InboxTab hasForm={draft.pages.some((pg) => pg.blocks.some((b) => b.type === 'contact'))} />}
           </div>
         )}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { LuArrowLeft, LuCheck, LuTriangleAlert } from 'react-icons/lu';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from './api';
 import { DEMO_PROFILE } from './demo';
 import GoogleSignIn from './GoogleSignIn';
@@ -27,6 +27,7 @@ function claimed(): string {
 // /login and /signup: both use Google, they only differ in wording.
 export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   const nav = useNavigate();
+  const adding = useSearchParams()[0].get('add') === '1';
   const { w } = useViewport();
   const [state, setState] = useState<'loading' | 'out' | 'in'>('loading');
   const [busy, setBusy] = useState(false);
@@ -55,7 +56,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
     }
   }
 
-  if (state === 'in') return <Navigate to="/edit" replace />;
+  if (state === 'in' && !adding) return <Navigate to="/edit" replace />;
 
   return (
     <div className="au">
@@ -66,9 +67,9 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
         </header>
 
         <div className="au-form">
-          <span className="au-eyebrow">{signup ? 'Create your page' : 'Welcome back'}</span>
+          <span className="au-eyebrow">{adding ? 'Switch accounts' : signup ? 'Create your page' : 'Welcome back'}</span>
           <h1>
-            {signup ? <>Your page is a <em>click</em> away</> : <>Good to <em>see you</em> again</>}
+            {adding ? <>Add another <em>account</em></> : signup ? <>Your page is a <em>click</em> away</> : <>Good to <em>see you</em> again</>}
           </h1>
           <p className="au-sub">
             {signup
@@ -114,7 +115,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
           )}
 
           <p className="au-alt">
-            {signup ? <>Already have a page? <Link to="/login">Log in</Link></> : <>New here? <Link to="/signup">Create your page</Link></>}
+            {adding ? <>Changed your mind? <Link to="/edit">Back to the editor</Link></> : signup ? <>Already have a page? <Link to="/login">Log in</Link></> : <>New here? <Link to="/signup">Create your page</Link></>}
           </p>
         </div>
 

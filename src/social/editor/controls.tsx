@@ -4,7 +4,7 @@ import { Icon, ICONS, autoIconFor, iconName } from '../icons';
 import { uploadImage, type ImageKind } from '../image';
 import { isImageIcon } from '../ProfileScreen';
 import { DEFAULT_THEME, SWATCHES } from '../themes';
-import type { LinkStyle, Theme } from '../types';
+import type { LinkStyle, Place, Theme } from '../types';
 
 export const MAX_BYTES = 1_500_000;
 
@@ -315,6 +315,44 @@ export const BlockCtx = createContext<{ theme: Theme; applyStyleToAll: (s: LinkS
   applyStyleToAll: () => {},
 });
 
+/** Width slider (30-100%) and, when narrower than the column, where the block sits. */
+export function SizeFields({
+  width,
+  place,
+  onChange,
+  label = 'Width',
+}: {
+  width: number | undefined;
+  place: Place | undefined;
+  onChange: (patch: { width?: number; place?: Place }) => void;
+  label?: string;
+}) {
+  const w = width ?? 100;
+  const setW = (n: number) => onChange(n >= 100 ? { width: undefined, place: undefined } : { width: n, place });
+  return (
+    <>
+      <label className="ed-range">
+        <span>{label} <em>{w}%</em></span>
+        <input type="range" min={30} max={100} step={5} value={w} onChange={(e) => setW(Number(e.target.value))} />
+      </label>
+      <div className="ed-presets">
+        {[50, 75, 100].map((n) => (
+          <button key={n} type="button" className={w === n ? 'on' : ''} onClick={() => setW(n)}>{n === 100 ? 'Full' : `${n}%`}</button>
+        ))}
+      </div>
+      {w < 100 && (
+        <Field label="Position">
+          <Seg
+            value={place ?? 'center'}
+            onChange={(v) => onChange({ width: w, place: v === 'center' ? undefined : v })}
+            options={[{ v: 'left', label: 'Left' }, { v: 'center', label: 'Centre' }, { v: 'right', label: 'Right' }]}
+          />
+        </Field>
+      )}
+    </>
+  );
+}
+
 /** Colour that falls back to the page colour when empty. */
 export function ColorOverride({
   label,
@@ -393,6 +431,12 @@ export function LinkStyleEditor({
               options={[{ v: 'sm', label: 'Small' }, { v: 'md', label: 'Medium' }, { v: 'lg', label: 'Large' }]}
             />
           </Field>
+          <SizeFields
+            width={st.width}
+            place={st.place}
+            onChange={(p) => set({ width: p.width, place: p.place })}
+            label="Button width"
+          />
           <Field label="Text alignment">
             <Seg
               value={st.textAlign ?? (variant === 'button' ? 'center' : 'left')}
@@ -420,6 +464,7 @@ export function LinkStyleEditor({
               <ColorOverride label="Text colour" value={st.btnTextColor} fallback={theme.btnTextColor} onChange={(v) => set({ btnTextColor: v || undefined })} />
             </>
           )}
+          <ColorOverride label="Description colour" value={st.descColor} fallback={st.btnTextColor || theme.btnTextColor} onChange={(v) => set({ descColor: v || undefined })} />
           <ColorOverride label="Border colour" value={st.btnBorder} fallback={st.btnColor || theme.btnBorder || theme.btnColor} onChange={(v) => set({ btnBorder: v || undefined })} />
           <div className="ed-actions">
             <button type="button" className="ed-btn sm" disabled={!hasKeys(style)} onClick={() => onChange(undefined)}>

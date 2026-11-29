@@ -2,6 +2,8 @@
 
 export type LinkVariant = 'button' | 'card' | 'featured';
 export type Align = 'left' | 'center';
+export type Place = 'left' | 'center' | 'right';
+export type Size = 'sm' | 'md' | 'lg';
 
 import type { Theme } from './theme.js';
 
@@ -16,15 +18,26 @@ export interface LinkStyle {
   anim?: 'none' | 'lift' | 'pop';
   size?: 'sm' | 'md' | 'lg';
   textAlign?: 'left' | 'center';
+  /** button width in % of the column (30-100, missing = 100) */
+  width?: number;
+  place?: Place;
+  /** colour of the small description under the title */
+  descColor?: string;
 }
 /** Per-page overrides of the global theme (colours, background, buttons, font). */
 export type PageTheme = Partial<Pick<Theme,
   'bgType' | 'bg1' | 'bg2' | 'bgAngle' | 'bgImage' | 'bgDim' | 'bgPattern' | 'textColor' |
-  'btnStyle' | 'btnShape' | 'btnColor' | 'btnTextColor' | 'btnBorder' | 'btnShadow' | 'font' | 'spacing' | 'anim'>>;
+  'btnStyle' | 'btnShape' | 'btnColor' | 'btnTextColor' | 'btnBorder' | 'btnShadow' | 'font' | 'spacing' | 'anim' | 'bioColor'>>;
 
 interface Base {
   id: string;
   hidden?: boolean;
+}
+/** Blocks that can be made narrower than the column. */
+interface Sizable extends Base {
+  /** width in % of the column (30-100, missing = 100) */
+  width?: number;
+  place?: Place;
 }
 
 export interface LinkBlock extends Base {
@@ -57,6 +70,7 @@ export interface SocialItem {
 }
 export interface SocialsBlock extends Base {
   type: 'socials';
+  size?: Size;
   items: SocialItem[];
   style: 'plain' | 'filled' | 'outline';
 }
@@ -65,32 +79,35 @@ export interface GalleryImage {
   src: string;
   caption: string;
 }
-export interface GalleryBlock extends Base {
+export interface GalleryBlock extends Sizable {
   type: 'gallery';
   images: GalleryImage[];
   layout: 'grid2' | 'grid3' | 'carousel' | 'masonry';
 }
-export interface ImageBlock extends Base {
+export interface ImageBlock extends Sizable {
   type: 'image';
   src: string;
   caption: string;
   url: string;
 }
-export interface EmbedBlock extends Base {
+export interface EmbedBlock extends Sizable {
   type: 'embed';
   url: string;
+  /** Spotify player height: sm 80, md 152, lg 352 */
+  size?: Size;
 }
 export interface DividerBlock extends Base {
   type: 'divider';
   style: 'line' | 'dots' | 'space';
 }
-export interface ContactBlock extends Base {
+export interface ContactBlock extends Sizable {
   type: 'contact';
   mode: 'subscribe' | 'message';
   title: string;
   subtitle: string;
   button: string;
   success: string;
+  size?: Size;
 }
 
 export type Block =

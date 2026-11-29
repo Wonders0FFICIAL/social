@@ -98,6 +98,7 @@
 .sl-handle {
   margin-top: 3px;
   font-size: 14px;
+  color: var(--bio, inherit);
   opacity: 0.65;
 }
 .sl-bio {
@@ -105,6 +106,7 @@
   margin: 12px 0 0;
   font-size: 14.5px;
   line-height: 1.5;
+  color: var(--bio, inherit);
   opacity: 0.88;
   word-break: break-word;
 }
@@ -159,6 +161,7 @@
 .sl-link-text small {
   margin-top: 1px;
   font-size: 12px;
+  color: var(--desc, inherit);
   opacity: 0.75;
 }
 .sl-link.noicon .sl-link-text {
@@ -716,3 +719,18 @@
 .sl-featured[data-size='lg'] { min-height: 230px; }
 .sl-cardlink[data-custom] { color: var(--btn-text); background: var(--btn); border: 2px solid var(--btn-border); backdrop-filter: none; }
 .sl-featured[data-custom] { border: 2px solid var(--btn-border); }
+
+/* sizing: narrower blocks, bigger/smaller icons and forms */
+.sl-sized { min-width: 0; }
+.sl-socials[data-size='sm'] .sl-social { width: 34px; height: 34px; }
+.sl-socials[data-size='lg'] .sl-social { width: 56px; height: 56px; }
+.sl-contact[data-size='sm'] { gap: 8px; padding: 12px; }
+.sl-contact[data-size='sm'] h3 { font-size: 14px; }
+.sl-contact[data-size='sm'] .sl-field, .sl-contact[data-size='sm'] .sl-submit { padding-block: 7px; font-size: 13px; }
+.sl-contact[data-size='lg'] { gap: 14px; padding: 22px; }
+.sl-contact[data-size='lg'] h3 { font-size: 20px; }
+.sl-contact[data-size='lg'] .sl-field, .sl-contact[data-size='lg'] .sl-submit { padding-block: 14px; font-size: 16px; }
+
+.sl-link[data-narrow] .sl-link-text { padding-right: 0; }
+.sl-link[data-narrow] { padding-inline: 12px; gap: 8px; }
+.sl-link[data-narrow] .sl-link-text b { font-size: 14px; }

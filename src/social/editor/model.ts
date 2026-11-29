@@ -21,14 +21,15 @@ export const contrast = (a: string, b: string) => {
 };
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+const SHORT_RE = /^[a-z0-9_]{2,20}$/;
 
 /** Everything wrong or improvable on the page. Errors block saving, warnings don't. */
-export function lint(p: SocialProfile): Issue[] {
+export function lint(p: SocialProfile, opts: { shortName?: boolean } = {}): Issue[] {
   const out: Issue[] = [];
   const add = (i: Issue) => out.push(i);
 
-  if (!USERNAME_RE.test(p.username)) {
-    add({ id: 'username', level: 'error', tab: 'profile', text: 'Choose a username: 3 to 20 letters, numbers or underscores.' });
+  if (!(opts.shortName ? SHORT_RE : USERNAME_RE).test(p.username)) {
+    add({ id: 'username', level: 'error', tab: 'profile', text: `Choose a username: ${opts.shortName ? '2' : '3'} to 20 letters, numbers or underscores.` });
   }
   if (!p.displayName.trim()) add({ id: 'name', level: 'error', tab: 'profile', text: 'Add a display name.' });
   if (!p.avatarUrl) add({ id: 'avatar', level: 'warn', tab: 'profile', text: 'Add a profile picture so people recognise you.' });

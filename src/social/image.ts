@@ -1,8 +1,9 @@
 import { api } from './api';
 
-export type ImageKind = 'avatar' | 'thumb' | 'card' | 'bg' | 'photo';
+export type ImageKind = 'avatar' | 'thumb' | 'card' | 'bg' | 'photo' | 'og';
 
-const SPEC: Record<ImageKind, { square?: number; max?: [number, number]; quality: number }> = {
+const SPEC: Record<ImageKind, { square?: number; max?: [number, number]; cover?: [number, number]; quality: number }> = {
+  og: { cover: [1200, 630], quality: 0.84 },
   avatar: { square: 512, quality: 0.86 },
   thumb: { square: 256, quality: 0.85 },
   card: { max: [1200, 800], quality: 0.82 },
@@ -32,7 +33,17 @@ export async function uploadImage(file: File, kind: ImageKind): Promise<string> 
   const ctx = canvas.getContext('2d')!;
   ctx.fillStyle = '#fff';
 
-  if (spec.square) {
+  if (spec.cover) {
+    // fill the whole 1200x630 frame, cropping the overflow from the centre
+    const [cw, ch] = spec.cover;
+    canvas.width = cw;
+    canvas.height = ch;
+    const s = Math.max(cw / bmp.width, ch / bmp.height);
+    const sw = cw / s;
+    const sh = ch / s;
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, 0, 0, cw, ch);
+  } else if (spec.square) {
     canvas.width = canvas.height = spec.square;
     const side = Math.min(bmp.width, bmp.height);
     ctx.fillRect(0, 0, spec.square, spec.square);

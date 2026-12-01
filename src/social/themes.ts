@@ -112,7 +112,6 @@ export function navVars(t: Theme): Record<string, string> {
   let on = t.btnColor;
   if (Math.abs(lum(on) - lum(surface)) < 0.18) on = t.textColor;
   if (Math.abs(lum(on) - lum(surface)) < 0.18) on = ink;
-  const onFg = lum(on) > 0.5 ? '#111111' : '#ffffff';
   // user picks win; whatever is left on automatic is worked out from what they picked
   const bg = t.navBg || surface;
   const userInk = lum(bg) > 0.45 ? '#18181b' : '#fafafa';

@@ -52,7 +52,7 @@ ${customUrl ? "" : '<meta property="og:image:width" content="1200">\n<meta prope
 </head><body><h1>${esc(title)}</h1><p>${esc(desc)}</p><p><a href="${esc(url)}">${esc(url)}</a></p></body></html>`;
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
     return res.status(live ? 200 : 404).send(html);
   } catch (e) {
     console.error(e);

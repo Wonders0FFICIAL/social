@@ -119,4 +119,3 @@ export const DEMO_PROFILE: SocialProfile = {
   ],
 };
 
-export const DEMO_BG = bgCss(DEMO_PROFILE.theme);

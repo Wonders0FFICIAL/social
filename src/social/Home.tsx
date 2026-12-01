@@ -12,6 +12,7 @@ import ProfileScreen from './ProfileScreen';
 import { PRESETS } from './themes';
 import type { SocialProfile } from './types';
 import { useViewport } from './useViewport';
+import '@fontsource/pinyon-script/latin-400.css';
 import './home.css';
 
 const LOOKS = ['Sunset', 'Midnight', 'Cream', 'Neo', 'Mint', 'Terminal', 'Lavender', 'Noir'];

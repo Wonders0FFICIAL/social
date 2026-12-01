@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  LuCheck, LuCircleAlert, LuExternalLink, LuInbox, LuLayers, LuListChecks, LuLoader, LuLogOut, LuPalette,
+  LuCheck, LuCircleAlert, LuExternalLink, LuInbox, LuLayers, LuListChecks, LuLoader, LuPalette,
   LuRedo2, LuShare2, LuShield, LuUndo2, LuUser,
 } from 'react-icons/lu';
 import { Link, Navigate, useNavigate } from 'react-router-dom';

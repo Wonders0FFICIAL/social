@@ -15,7 +15,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const doc = await (await profiles()).findOne({ username });
       if (!doc || doc.disabled) return res.status(404).json({ error: 'Not found' });
 
-      res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60');
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=10');
       return res.status(200).json({ profile: toPublic(doc) });
     }
 

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { cleanIcon, cleanImage, cleanLinkUrl, cleanPageIcon, cleanUrl } from './clean.js';
+import { cleanIcon, cleanImage, cleanLinkUrl, cleanPageIcon } from './clean.js';
 import { parseEmbed } from './embed.js';
 import { FONT_KEYS, cleanColorOrEmpty, cleanContactColors, cleanLinkStyle, cleanPageTheme, cleanSocialStyle, cleanTheme, cleanWidth, type Theme } from './theme.js';
 import type { Align, Block, PageDoc, Place, Radius, Size, TextSize } from './types.js';

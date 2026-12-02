@@ -119,6 +119,7 @@
 
 .hm-foot { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 28px 48px; font-size: 13px; color: #9b968b; }
 .hm-foot a { color: var(--ink); }
+.hm-foot .hm-legal { color: #9b968b; }
 
 @media (max-width: 899px) {
   .hm-hero { grid-template-columns: minmax(0, 1fr); gap: 56px; padding-bottom: 64px; }

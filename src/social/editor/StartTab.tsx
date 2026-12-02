@@ -1,5 +1,7 @@
 import { LuArrowRight, LuCheck, LuCircleAlert, LuLightbulb, LuQrCode } from 'react-icons/lu';
-import type { SocialProfile } from '../types';
+import type { SocialProfile, Stats } from '../types';
+import AccountCard from './AccountCard';
+import Insights from './Insights';
 import { checklist, type Issue, type Tab } from './model';
 import { useQrSvg } from './ShareDialog';
 
@@ -9,14 +11,18 @@ export default function StartTab({
   draft,
   publishedName,
   issues,
+  stats,
   onGo,
   onShare,
+  onDeleted,
 }: {
   draft: SocialProfile;
   publishedName: string | null;
   issues: Issue[];
+  stats: Stats | null;
   onGo: (t: Target) => void;
   onShare: () => void;
+  onDeleted: () => void;
 }) {
   const steps = checklist(draft, !!publishedName);
   const done = steps.filter((s) => s.done).length;
@@ -77,6 +83,8 @@ export default function StartTab({
         </div>
       )}
 
+      {publishedName && <Insights stats={stats} draft={draft} />}
+
       {issues.length > 0 && (
         <div className="st-card">
           <h3>{errors.length ? 'To fix' : 'Worth a look'}</h3>
@@ -92,6 +100,8 @@ export default function StartTab({
         </div>
       )}
       {issues.length === 0 && allDone && <div className="ed-hint">No problems found.</div>}
+
+      <AccountCard onDeleted={onDeleted} />
     </div>
   );
 }

@@ -73,7 +73,10 @@ Visitors tap **Report** on any page. Sign in with a Google account listed in `AD
 - Images are resized in the browser, uploaded to Mongo (`social_images`) and served from `/api/social/img` with long caching. Each user gets a quota (20 MB default) and unused images are cleaned up when you save. Atlas M0 has 512 MB total, so if the site grows, move images to Cloudflare R2 (free tier, 10 GB).
 - Limits are generous and only exist to stop abuse: 25 pages, 400 blocks per page, 300 items per gallery, 1.5 MB of page data.
 - Link previews: crawlers (Discord, X, Slack, etc.) are rewritten to `/api/page`, which returns meta tags pointing at `/api/og`, a generated 1200x630 card. Normal visitors get the plain SPA.
-- This uses 9 of the 12 serverless functions Vercel Hobby allows.
+- This uses 11 of the 12 serverless functions Vercel Hobby allows (one left; put new endpoints into an existing file with a `?action=` switch rather than adding more).
+- Visit and click counts live in `api/social/stats.ts` (no cookies, no IPs stored, 90-day TTL). `api/social/account.ts` exports and deletes a user's data; if you add a new collection that holds user data, add it to both.
+- `npm test` runs the unit tests (validators, URL/embed safety, SSRF guard, rate limit, nav colours). CI runs the tests and the build on every push.
+- `/privacy` and `/terms` are in `src/social/LegalPage.tsx`. They describe what the code really stores, so update them when that changes.
 - Contact forms are rate-limited per IP and have a hidden honeypot field.
 - Embeds only work for the whitelisted providers (`api/_lib/embed.ts`, same file in `src/social/embed.ts`, keep them identical).
 - Links must be https (or mailto/tel). Usernames: 3-20 chars of a-z 0-9 _; reserved words are blocked in `api/_lib/validate.ts`.

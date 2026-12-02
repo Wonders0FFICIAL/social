@@ -52,6 +52,16 @@ export interface ReportDoc {
   createdAt: Date;
 }
 
+/** One page owner, one day: how many visits and how many clicks each link got. */
+export interface StatDoc {
+  _id: string; // `${owner}:${day}`
+  owner: string;
+  day: string; // YYYY-MM-DD (UTC)
+  views: number;
+  clicks: Record<string, number>;
+  createdAt: Date;
+}
+
 interface RateDoc {
   key: string;
   createdAt: Date;
@@ -81,6 +91,8 @@ export async function db(): Promise<Db> {
       d.collection('social_images').createIndex({ owner: 1 }),
       d.collection('social_messages').createIndex({ owner: 1, createdAt: -1 }),
       d.collection('social_reports').createIndex({ status: 1, username: 1 }),
+      d.collection('social_stats').createIndex({ owner: 1, day: -1 }),
+      d.collection('social_stats').createIndex({ createdAt: 1 }, { expireAfterSeconds: 90 * 86400 }),
       d.collection('social_rl').createIndex({ createdAt: 1 }, { expireAfterSeconds: 86400 }),
       d.collection('social_rl').createIndex({ key: 1, createdAt: -1 }),
     ]);
@@ -95,6 +107,8 @@ export const images = async (): Promise<Collection<ImageDoc>> =>
   (await db()).collection<ImageDoc>('social_images');
 export const messages = async (): Promise<Collection<MessageDoc>> =>
   (await db()).collection<MessageDoc>('social_messages');
+export const stats = async (): Promise<Collection<StatDoc>> =>
+  (await db()).collection<StatDoc>('social_stats');
 export const reports = async (): Promise<Collection<ReportDoc>> =>
   (await db()).collection<ReportDoc>('social_reports');
 

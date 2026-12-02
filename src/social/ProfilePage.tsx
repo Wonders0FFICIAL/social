@@ -104,6 +104,7 @@ export default function ProfilePage() {
         setProfile(r.profile);
         setState('ok');
         document.title = `${r.profile.displayName} (@${r.profile.username})`;
+        api.track(r.profile.username);
       })
       .catch(() => alive && setState('missing'));
     return () => {
@@ -152,7 +153,7 @@ export default function ProfilePage() {
         </header>
         <main className="sl-pubmain">
           <PhoneFrame scale={scale} bare={bare}>
-            <ProfileScreen profile={profile} />
+            <ProfileScreen profile={profile} onTrack={(id) => api.track(profile.username, id)} />
           </PhoneFrame>
         </main>
         {reporting && <ReportDialog username={profile.username} onClose={() => setReporting(false)} />}

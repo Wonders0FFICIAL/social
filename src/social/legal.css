@@ -1,0 +1,18 @@
+.lg-root { min-height: 100vh; background: #faf8f4; color: #1b1a17; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; }
+.lg-bar { display: flex; align-items: center; justify-content: space-between; max-width: 760px; width: 100%; margin: 0 auto; padding: 22px 20px; box-sizing: border-box; }
+.lg-logo { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-size: 18px; }
+.lg-bar nav { display: flex; gap: 18px; font-size: 14px; }
+.lg-bar nav a { color: #6b665b; text-decoration: none; padding-bottom: 2px; border-bottom: 2px solid transparent; }
+.lg-bar nav a[aria-current='page'] { color: #1b1a17; border-color: #1b1a17; }
+.lg-main { flex: 1; max-width: 760px; width: 100%; margin: 0 auto; padding: 24px 20px 56px; box-sizing: border-box; line-height: 1.65; font-size: 16px; }
+.lg-main h1 { font-family: 'Instrument Serif', 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: clamp(38px, 7vw, 54px); line-height: 1.05; margin: 0 0 8px; }
+.lg-updated { margin: 0 0 20px; font-size: 13px; color: #8a8579; }
+.lg-intro { font-size: 18px; color: #3d3a33; margin: 0 0 12px; }
+.lg-main h2 { font-size: 19px; margin: 36px 0 8px; }
+.lg-main p { margin: 8px 0; color: #3d3a33; }
+.lg-main ul { margin: 8px 0; padding-left: 20px; color: #3d3a33; }
+.lg-main li { margin: 8px 0; }
+.lg-main a { color: #1b1a17; text-underline-offset: 3px; }
+.lg-main code { background: #efece4; padding: 1px 6px; border-radius: 6px; font-size: .9em; }
+.lg-foot { padding: 24px 20px 40px; text-align: center; font-size: 13px; color: #8a8579; }
+.lg-foot a { color: inherit; }

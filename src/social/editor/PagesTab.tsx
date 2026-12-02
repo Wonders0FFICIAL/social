@@ -16,8 +16,10 @@ export default function PagesTab({
   sel,
   setSel,
   focus,
+  clicks,
 }: {
   draft: SocialProfile;
+  clicks?: Record<string, number>;
   set: (patch: Partial<SocialProfile>) => void;
   sel: number;
   setSel: (i: number) => void;
@@ -140,7 +142,7 @@ export default function PagesTab({
 
       <PageLook global={draft.theme} page={page} setPage={setPage} />
 
-      <BlockList blocks={page.blocks} onChange={(blocks) => setPage({ blocks })} theme={effectiveTheme(draft.theme, page)} focus={focus} />
+      <BlockList blocks={page.blocks} onChange={(blocks) => setPage({ blocks })} theme={effectiveTheme(draft.theme, page)} focus={focus} clicks={clicks} />
     </div>
   );
 }

@@ -120,7 +120,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
         </div>
 
         <footer className="au-foot">
-          We only use your Google name, email and photo to create your account. Please don't post anything illegal or harmful.
+          We only use your Google name, email and photo to create your account. By continuing you agree to the <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.
         </footer>
       </main>
 

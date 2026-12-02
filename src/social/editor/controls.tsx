@@ -14,7 +14,7 @@ export function validUrl(u: string, allowMail = true): boolean {
   if (allowMail && /^(mailto|tel):.+/i.test(s)) return true;
   try {
     const x = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`);
-    return x.protocol === 'https:' && x.hostname.includes('.');
+    return x.protocol === 'https:' && x.hostname.includes('.') && !/^\d{1,3}(\.\d{1,3}){3}$/.test(x.hostname) && !x.hostname.startsWith('[');
   } catch {
     return false;
   }
@@ -310,9 +310,10 @@ export function IconX({ onClick, label }: { onClick: () => void; label: string }
 }
 
 /** Look of the page being edited, so link editors can show what they inherit. */
-export const BlockCtx = createContext<{ theme: Theme; applyStyleToAll: (s: LinkStyle | undefined) => void }>({
+export const BlockCtx = createContext<{ theme: Theme; applyStyleToAll: (s: LinkStyle | undefined) => void; clicks: Record<string, number> }>({
   theme: DEFAULT_THEME,
   applyStyleToAll: () => {},
+  clicks: {},
 });
 
 /** Width slider (30-100%) and, when narrower than the column, where the block sits. */

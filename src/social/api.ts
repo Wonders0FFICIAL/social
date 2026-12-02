@@ -1,4 +1,4 @@
-import type { AccountInfo, Me, SocialProfile, InboxMessage, AdminReport } from './types';
+import type { AccountInfo, Me, SocialProfile, InboxMessage, AdminReport, Stats } from './types';
 
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, {
@@ -26,6 +26,20 @@ export const api = {
     req<{ profile: SocialProfile }>(`/api/social/profile?username=${encodeURIComponent(username)}`),
   save: (profile: SocialProfile) =>
     req<{ profile: SocialProfile }>('/api/social/profile', { method: 'PUT', body: JSON.stringify(profile) }),
+
+  stats: () => req<Stats>('/api/social/stats'),
+  /** counts a visit (no block id) or a click; fire-and-forget, never throws */
+  track: (u: string, b?: string) => {
+    try {
+      const body = JSON.stringify(b ? { u, b } : { u });
+      if (!navigator.sendBeacon?.('/api/social/stats', new Blob([body], { type: 'application/json' }))) {
+        void fetch('/api/social/stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+      }
+    } catch {
+      /* statistics must never break a page */
+    }
+  },
+  deleteAccount: () => req<{ ok: true; remaining: number }>('/api/social/account', { method: 'DELETE', body: JSON.stringify({ confirm: 'DELETE' }) }),
 
   /** base64 (no prefix) -> stored image url */
   upload: (mime: string, data: string) => post<{ url: string; size: number }>('/api/social/img', { mime, data }),

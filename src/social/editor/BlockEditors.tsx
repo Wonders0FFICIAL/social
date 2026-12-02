@@ -525,6 +525,7 @@ function BlockCard({
   indicator: '' | 'before' | 'after';
 }) {
   const meta = BLOCK_TYPES.find((m) => m.type === b.type)!;
+  const { clicks } = useContext(BlockCtx);
   return (
     <div
       id={`blk-${b.id}`}
@@ -541,6 +542,7 @@ function BlockCard({
           <b>{meta.label}</b>
           {b.beside && index > 0 && <i className="ed-tag">beside</i>}
           <span>{summary(b)}</span>
+          {b.type === 'link' && !!clicks[b.id] && <em className="ed-clicks" title="Clicks in the last 30 days">{clicks[b.id]} clicks</em>}
         </button>
         <div className="ed-rowbtns">
           <button type="button" onClick={() => onMove(-1)} disabled={index === 0} aria-label="Move up" title="Move up"><LuArrowUp size={14} /></button>
@@ -571,9 +573,11 @@ function BlockCard({
 }
 
 export function BlockList({
-  blocks, onChange, theme, focus,
+  blocks, onChange, theme, focus, clicks = {},
 }: {
   blocks: Block[];
+  /** clicks per link id, last 30 days */
+  clicks?: Record<string, number>;
   onChange: (b: Block[]) => void;
   theme: Theme;
   /** open + scroll to a block (used by the "fix this" links) */
@@ -597,7 +601,7 @@ export function BlockList({
     onChange(blocks.map((x) => (x.type === 'link' ? { ...x, style: style ? { ...style } : undefined } : x)));
 
   return (
-    <BlockCtx.Provider value={{ theme, applyStyleToAll }}>
+    <BlockCtx.Provider value={{ theme, applyStyleToAll, clicks }}>
       <div className="ed-blocks">
         <QuickAdd onAdd={addBlock} />
         {blocks.length === 0 && <div className="ed-hint">This page is empty. Paste a link above, or add a block below.</div>}

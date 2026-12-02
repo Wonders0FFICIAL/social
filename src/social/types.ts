@@ -217,6 +217,15 @@ export interface Me {
   profile?: SocialProfile | null;
 }
 
+/** The last 30 days of visits and clicks (see api/social/stats.ts). */
+export interface Stats {
+  views: number;
+  clicks: number;
+  days: { day: string; views: number; clicks: number }[];
+  /** clicks per link id (or social icon id) */
+  byBlock: Record<string, number>;
+}
+
 export interface InboxMessage {
   id: string;
   blockTitle: string;

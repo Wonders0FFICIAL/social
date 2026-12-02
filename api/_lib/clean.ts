@@ -10,6 +10,8 @@ export function cleanUrl(raw: unknown, allowEmpty = false): string | null {
     const u = new URL(s);
     if (u.protocol !== 'https:') return null;
     if (!u.hostname.includes('.')) return null;
+    // raw IP addresses (including cloud-internal ones) are never a real public page or picture
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(u.hostname) || u.hostname.startsWith('[')) return null;
     return u.toString();
   } catch {
     return null;

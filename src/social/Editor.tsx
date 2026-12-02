@@ -18,7 +18,7 @@ import Logo from './Logo';
 import PhoneFrame, { PHONE_H, PHONE_W } from './PhoneFrame';
 import ProfileScreen from './ProfileScreen';
 import { DEFAULT_THEME } from './themes';
-import type { Me, SocialProfile, Theme } from './types';
+import type { Me, SocialProfile, Stats, Theme } from './types';
 import { useViewport } from './useViewport';
 
 const AUTOSAVE_MS = 1800;
@@ -37,6 +37,7 @@ export default function Editor() {
   const [focus, setFocus] = useState<{ block?: string; nonce: number }>({ nonce: 0 });
   const [pane, setPane] = useState<'edit' | 'preview'>('edit');
   const [share, setShare] = useState<{ fresh: boolean } | null>(null);
+  const [stats, setStats] = useState<Stats | null>(null);
   const [, tick] = useState(0);
   const { w, h } = useViewport();
 
@@ -73,6 +74,16 @@ export default function Editor() {
       })
       .catch(() => setPhase('out'));
   }, []);
+
+  // visits and clicks, once the page is live
+  useEffect(() => {
+    if (phase !== 'in' || !published) return;
+    let alive = true;
+    api.stats().then((s) => alive && setStats(s)).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [phase, published]);
 
   useEffect(() => {
     if (!dirty || phase !== 'in') return;
@@ -337,7 +348,7 @@ export default function Editor() {
         {showForm && (
           <div className="ed-panel">
             {tab === 'start' && (
-              <StartTab draft={draft} publishedName={savedName} issues={issues} onGo={go} onShare={() => setShare({ fresh: false })} />
+              <StartTab draft={draft} publishedName={savedName} issues={issues} stats={stats} onGo={go} onShare={() => setShare({ fresh: false })} onDeleted={() => { setSaved(draftJson); nav('/', { replace: true }); }} />
             )}
 
             {tab === 'profile' && (
@@ -399,7 +410,7 @@ export default function Editor() {
               </div>
             )}
 
-            {tab === 'pages' && <PagesTab draft={draft} set={set} sel={sel} setSel={setPageSel} focus={focus} />}
+            {tab === 'pages' && <PagesTab draft={draft} set={set} sel={sel} setSel={setPageSel} focus={focus} clicks={stats?.byBlock} />}
             {tab === 'look' && <AppearanceTab t={t} setTheme={setTheme} />}
             <div className="ed-account">
               {published && <a className="ed-btn sm icon" href={`/${savedName}`} target="_blank" rel="noopener"><LuExternalLink size={14} /><span>View live</span></a>}

@@ -6,7 +6,7 @@ import { images } from './db.js';
 
 const MAX = 1_500_000;
 
-function privateIp(ip: string): boolean {
+export function privateIp(ip: string): boolean {
   if (ip.includes(':')) {
     const l = ip.toLowerCase();
     return l === '::1' || l === '::' || l.startsWith('fc') || l.startsWith('fd') || l.startsWith('fe80') || l.startsWith('::ffff:');

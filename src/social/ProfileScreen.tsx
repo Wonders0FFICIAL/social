@@ -58,13 +58,15 @@ interface Ctx {
   demo?: boolean;
   username: string;
   open: (src: string, caption: string) => void;
+  /** called with a link / social icon id when a visitor clicks it (public page only) */
+  track?: (id: string) => void;
 }
 
-const linkProps = (url: string, preview?: boolean) => ({
+const linkProps = (url: string, preview?: boolean, track?: () => void) => ({
   href: url || undefined,
   target: url.startsWith('http') ? '_blank' : undefined,
   rel: 'noopener noreferrer nofollow ugc',
-  onClick: preview ? (e: React.MouseEvent) => e.preventDefault() : undefined,
+  onClick: preview ? (e: React.MouseEvent) => e.preventDefault() : track,
 });
 
 function linkLook(b: LinkBlock, ctx: Ctx, defaultAlign: 'left' | 'center') {
@@ -136,7 +138,7 @@ function LinkInner({ b, ctx }: { b: LinkBlock; ctx: Ctx }) {
     const look = linkLook(b, ctx, 'left');
     return (
       <a
-        {...linkProps(b.url, ctx.preview)}
+        {...linkProps(b.url, ctx.preview, () => ctx.track?.(b.id))}
         {...look}
         className={`sl-featured${b.image ? ' has-img' : ''}`}
         style={{
@@ -154,7 +156,7 @@ function LinkInner({ b, ctx }: { b: LinkBlock; ctx: Ctx }) {
 
   if (b.variant === 'card') {
     return (
-      <a {...linkProps(b.url, ctx.preview)} {...linkLook(b, ctx, 'left')} className="sl-cardlink">
+      <a {...linkProps(b.url, ctx.preview, () => ctx.track?.(b.id))} {...linkLook(b, ctx, 'left')} className="sl-cardlink">
         {b.image && <img className="sl-card-img" src={b.image} alt="" loading="lazy" referrerPolicy="no-referrer" />}
         <span className="sl-card-body">
           <LinkIcon icon={b.icon} url={b.url} />
@@ -165,7 +167,7 @@ function LinkInner({ b, ctx }: { b: LinkBlock; ctx: Ctx }) {
   }
 
   return (
-    <a {...linkProps(b.url, ctx.preview)} {...linkLook(b, ctx, 'center')} className={`sl-link${b.icon === 'none' ? ' noicon' : ''}`}>
+    <a {...linkProps(b.url, ctx.preview, () => ctx.track?.(b.id))} {...linkLook(b, ctx, 'center')} className={`sl-link${b.icon === 'none' ? ' noicon' : ''}`}>
       <LinkIcon icon={b.icon} url={b.url} />
       {text}
     </a>
@@ -403,7 +405,7 @@ function BlockView({ b, ctx }: { b: Block; ctx: Ctx }) {
             return (
               <a
                 key={s.id}
-                {...linkProps(s.url, ctx.preview)}
+                {...linkProps(s.url, ctx.preview, () => ctx.track?.(s.id))}
                 aria-label={nm}
                 className="sl-social"
                 data-look={st.look ?? b.style}
@@ -482,9 +484,11 @@ interface Props {
   /** Controlled page index (0 = home). Optional. */
   activePage?: number;
   onPageChange?: (i: number) => void;
+  /** public page: report link clicks */
+  onTrack?: (id: string) => void;
 }
 
-export default function ProfileScreen({ profile, preview, demo, activePage, onPageChange }: Props) {
+export default function ProfileScreen({ profile, preview, demo, activePage, onPageChange, onTrack }: Props) {
   const pages = profile.pages;
   const [inner, setInner] = useState(0);
   const [box, setBox] = useState<{ src: string; caption: string } | null>(null);
@@ -512,6 +516,7 @@ export default function ProfileScreen({ profile, preview, demo, activePage, onPa
     demo,
     username: profile.username,
     open: (src, caption) => setBox({ src, caption }),
+    track: onTrack,
   };
   const blocks = (page?.blocks ?? []).filter((b) => !b.hidden);
 

@@ -238,6 +238,7 @@ export default function Home() {
       <footer className="hm-foot">
         <Logo size={20} />
         <span>A <a href="https://jrofficial.org">JR.</a> project</span>
+        <span className="hm-legal"><Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link></span>
       </footer>
     </div>
   );

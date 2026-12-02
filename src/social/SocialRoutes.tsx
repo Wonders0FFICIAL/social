@@ -15,6 +15,8 @@ import './screen.css';
  *   /admin     -> moderation (ADMIN_EMAILS only)
  *   /:username -> public phone page
  */
+import LegalPage from './LegalPage';
+
 export default function SocialRoutes() {
   return (
     <Routes>
@@ -23,6 +25,8 @@ export default function SocialRoutes() {
       <Route path="login" element={<AuthPage mode="login" />} />
       <Route path="edit" element={<Editor />} />
       <Route path="admin" element={<AdminPage />} />
+      <Route path="privacy" element={<LegalPage kind="privacy" />} />
+      <Route path="terms" element={<LegalPage kind="terms" />} />
       <Route path=":username" element={<ProfilePage />} />
     </Routes>
   );
